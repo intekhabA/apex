@@ -237,24 +237,29 @@ async def seed_database():
         session.add(test_cbc)
         await session.flush()
 
-        # CBC Parameters & Reference Ranges (with Group and Subgroup hierarchy as per standard pathology reporting)
+        # CBC Parameters & Reference Ranges (with Group and Subgroup hierarchy as per standard pathology reporting matching test.pdf)
         cbc_params = [
-            ("HB", "Hemoglobin", "g/dL", [("MALE", 13.0, 17.0, "13.0 - 17.0"), ("FEMALE", 12.0, 15.0, "12.0 - 15.0")], None),
-            ("WBC", "Total Leukocyte Count (TLC)", "cells/mcL", [(None, 4000.0, 11000.0, "4000 - 11000")], None),
+            ("HB", "Haemoglobin", "gm%", [("MALE", 13.0, 17.0, "13.0 - 17.0"), ("FEMALE", 12.0, 15.0, "12.0 - 15.0")], None),
+            ("WBC", "Total Leucocyte Count (TLC)", "/cmm", [(None, 4000.0, 11000.0, "4,000 - 11,000")], None),
             ("NEUT", "Neutrophils", "%", [(None, 40.0, 75.0, "40 - 75")], "DIFFERENTIAL COUNT :"),
             ("LYMPH", "Lymphocytes", "%", [(None, 20.0, 45.0, "20 - 45")], "DIFFERENTIAL COUNT :"),
-            ("MONO", "Monocytes", "%", [(None, 2.0, 8.0, "2 - 8")], "DIFFERENTIAL COUNT :"),
-            ("EOS", "Eosinophils", "%", [(None, 1.0, 6.0, "1 - 6")], "DIFFERENTIAL COUNT :"),
-            ("BASO", "Basophils", "%", [(None, 0.0, 1.0, "0 - 1")], "DIFFERENTIAL COUNT :"),
-            ("RBC", "RBC Count", "mil/uL", [(None, 4.5, 5.9, "4.5 - 5.9")], "RBCs Indices"),
-            ("HCT", "Hematocrit (PCV)", "%", [("MALE", 40.0, 50.0, "40.0 - 50.0"), ("FEMALE", 36.0, 46.0, "36.0 - 46.0")], "RBCs Indices"),
-            ("MCV", "Mean Corpuscular Volume (MCV)", "fL", [(None, 80.0, 100.0, "80.0 - 100.0")], "RBCs Indices"),
+            ("MONO", "Monocytes", "%", [(None, 2.0, 10.0, "02 - 10")], "DIFFERENTIAL COUNT :"),
+            ("EOS", "Eosinophils", "%", [(None, 1.0, 6.0, "01 - 06")], "DIFFERENTIAL COUNT :"),
+            ("BASO", "Basophils", "%", [(None, 0.0, 1.0, "00 - 01")], "DIFFERENTIAL COUNT :"),
+            ("RBC", "RBCs Count", "mil/cmm", [(None, 3.80, 5.30, "3.80 - 5.30")], "RBCs Indices"),
+            ("PCV", "Packed Cell Volume (PCV)", "%", [(None, 36.0, 56.0, "36 - 56")], "RBCs Indices"),
+            ("MCV", "Mean Corpuscular Volume (MCV)", "fl", [(None, 80.0, 100.0, "80 - 100")], "RBCs Indices"),
             ("MCH", "Mean Corpuscular Hemoglobin (MCH)", "pg", [(None, 27.0, 32.0, "27.0 - 32.0")], "RBCs Indices"),
-            ("MCHC", "Mean Corpuscular Hb Conc (MCHC)", "g/dL", [(None, 32.0, 36.0, "32.0 - 36.0")], "RBCs Indices"),
-            ("PLT", "Platelet Count", "lakhs/mcL", [(None, 1.5, 4.5, "1.5 - 4.5")], "Platelet Indices"),
+            ("MCHC", "Mean Corpuscular Hb Con.(MCHC)", "g/dL", [(None, 32.0, 36.0, "32 - 36")], "RBCs Indices"),
+            ("RDW_CV", "RDW - CV", "%", [(None, 10.0, 28.0, "10 - 28")], "RBCs Indices"),
+            ("RDW_SD", "RDW - SD", "fl", [(None, 35.0, 56.0, "35 - 56")], "RBCs Indices"),
+            ("PLT", "Platelets count", "Lacs/cumm", [(None, 1.50, 4.50, "1.50 - 4.50")], "Platelet Indices"),
+            ("MPV", "MPV", "fl", [(None, 6.5, 12.0, "6.5 - 12")], "Platelet Indices"),
+            ("PDW", "PDW", "%", [(None, 9.0, 17.0, "9 - 17")], "Platelet Indices"),
         ]
 
         for order, (p_code, p_name, p_unit, ranges, p_subgroup) in enumerate(cbc_params, start=1):
+            precision = 0 if p_code in ["WBC", "NEUT", "LYMPH", "EOS", "MONO", "BASO", "PCV"] else (2 if p_code in ["HB", "RBC", "PLT"] else 1)
             param = TestParameter(
                 test_id=test_cbc.id,
                 code=p_code,
@@ -262,7 +267,7 @@ async def seed_database():
                 short_name=p_code,
                 unit=p_unit,
                 result_type=ResultValueTypeEnum.NUMBER,
-                decimal_precision=2 if p_code not in ["WBC", "NEUT", "LYMPH", "EOS", "MONO", "BASO"] else 0,
+                decimal_precision=precision,
                 display_order=order,
                 group_name="HAEMATOLOGY",
                 subgroup_name=p_subgroup,

@@ -377,6 +377,45 @@ def format_result_value(numeric_val: Any, text_val: Any = None) -> str:
     return "—"
 
 
+class NumberedCanvas(canvas.Canvas):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._saved_page_states = []
+        self.is_letterhead = False
+        self.has_letterhead_bg = False
+        self.footer_table = None
+        self.footer_bottom_margin = 16.0
+
+    def showPage(self):
+        self._saved_page_states.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self):
+        num_pages = len(self._saved_page_states)
+        for state in self._saved_page_states:
+            self.__dict__.update(state)
+            self.draw_page_decorations(num_pages)
+            super().showPage()
+        super().save()
+
+    def draw_page_decorations(self, page_count):
+        # Draw bottom-anchored footer (Checked by, Barcode, Signatures)
+        if self.footer_table:
+            self.footer_table.canv = self
+            self.footer_table.wrap(A4[0] - 72, 100)
+            footer_y = self.footer_bottom_margin if self.footer_bottom_margin is not None else 16.0
+            self.footer_table.drawOn(self, 36, footer_y)
+
+        # Clean page numbering only if document exceeds 1 page
+        if page_count > 1:
+            self.saveState()
+            self.setFont("Helvetica", 7.5)
+            self.setFillColor(colors.HexColor("#64748B"))
+            page_text = f"Page {self._pageNumber} of {page_count}"
+            self.drawRightString(A4[0] - 36, 10, page_text)
+            self.restoreState()
+
+
 def generate_medical_report_pdf(
     lab_info: dict,
     patient_info: dict,
@@ -390,6 +429,7 @@ def generate_medical_report_pdf(
     is_letterhead: bool = False,
     top_margin_mm: Optional[int] = None,
     bottom_margin_mm: Optional[int] = None,
+    signature_bottom_margin_mm: Optional[int] = None,
 ) -> str:
     """Renders a diagnostic test report PDF matching the exact visual style of Uttam Diagnostic Center:
     - Group and Subgroup hierarchy (HAEMATOLOGY -> COMPLETE BLOOD COUNT -> DIFFERENTIAL COUNT -> RBCs Indices -> Platelet Indices)
@@ -412,12 +452,30 @@ def generate_medical_report_pdf(
 
     # 1 mm = 72 / 25.4 points
     mm_pt = 72.0 / 25.4
+
+    sig_margin_mm = signature_bottom_margin_mm
+    if sig_margin_mm is None or sig_margin_mm == 6:
+        custom_sig = lab_info.get("signature_bottom_margin_mm")
+        custom_bottom = bottom_margin_mm or lab_info.get("letterhead_bottom_margin_mm")
+        if custom_sig and custom_sig != 6:
+            sig_margin_mm = custom_sig
+        elif custom_bottom and custom_bottom != 28:
+            sig_margin_mm = custom_bottom
+        elif custom_sig:
+            sig_margin_mm = custom_sig
+        elif custom_bottom:
+            sig_margin_mm = custom_bottom
+        else:
+            sig_margin_mm = 6
+
+    sig_bottom_pt = float(sig_margin_mm * mm_pt)
+
     if is_letterhead or has_letterhead_bg:
         top_m = float(top_margin_mm * mm_pt) if top_margin_mm else (48.0 * mm_pt)
-        bottom_m = float(bottom_margin_mm * mm_pt) if bottom_margin_mm else (28.0 * mm_pt)
+        bottom_m = max(float(bottom_margin_mm * mm_pt) if bottom_margin_mm else 85.0, sig_bottom_pt + 65.0)
     else:
         top_m = 24.0
-        bottom_m = 24.0
+        bottom_m = max(float(bottom_margin_mm * mm_pt) if bottom_margin_mm else 85.0, sig_bottom_pt + 65.0)
 
     doc = SimpleDocTemplate(
         output_path,
@@ -671,26 +729,30 @@ def generate_medical_report_pdf(
         or "N/A"
     )
 
-    demo_left_text = (
-        f"<b>Name Of Patient</b> &nbsp;: &nbsp;{patient_name}<br/>"
-        f"<b>Age / Gender</b> &nbsp;&nbsp;&nbsp;&nbsp;: &nbsp;{age_str} Yrs / {gender_str}<br/>"
-        f"<b>Referred By</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &nbsp;{referred_by}"
-    )
-
-    demo_right_text = (
-        f"<b>Test Request ID</b> &nbsp;: &nbsp;{req_id}<br/>"
-        f"<b>Received Date</b> &nbsp;&nbsp;&nbsp;: &nbsp;{recv_date}<br/>"
-        f"<b>Reporting Date</b> &nbsp;&nbsp;: &nbsp;{rep_date}"
-    )
+    demo_table_data = [
+        [
+            Paragraph("<b>Name Of Patient</b>", demo_label_style),
+            Paragraph(f": &nbsp;{patient_name}", demo_label_style),
+            Paragraph("<b>Test Request ID</b>", demo_label_style),
+            Paragraph(f": &nbsp;{req_id}", demo_label_style),
+        ],
+        [
+            Paragraph("<b>Age / Gender</b>", demo_label_style),
+            Paragraph(f": &nbsp;{age_str} Yrs / {gender_str}", demo_label_style),
+            Paragraph("<b>Received Date</b>", demo_label_style),
+            Paragraph(f": &nbsp;{recv_date}", demo_label_style),
+        ],
+        [
+            Paragraph("<b>Referred By</b>", demo_label_style),
+            Paragraph(f": &nbsp;{referred_by}", demo_label_style),
+            Paragraph("<b>Reporting Date</b>", demo_label_style),
+            Paragraph(f": &nbsp;{rep_date}", demo_label_style),
+        ],
+    ]
 
     demo_table = Table(
-        [
-            [
-                Paragraph(demo_left_text, demo_label_style),
-                Paragraph(demo_right_text, demo_label_style),
-            ]
-        ],
-        colWidths=[265, 258],
+        demo_table_data,
+        colWidths=[88, 247, 85, 103],
     )
     demo_table.setStyle(
         TableStyle(
@@ -939,7 +1001,7 @@ def generate_medical_report_pdf(
     if raw_code_type:
         code_type = str(raw_code_type).upper()
     else:
-        code_type = "QR_CODE" if enable_qr else "BARCODE"
+        code_type = "BARCODE"
 
     barcode_id = report_info.get("report_id_display") or "ULR-32673"
     center_cell_elements = []
@@ -1003,7 +1065,17 @@ def generate_medical_report_pdf(
         )
     )
 
-    story.append(KeepTogether([upper_footer_table]))
+    end_style = ParagraphStyle(
+        "EndOfReport",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8,
+        leading=10,
+        alignment=1,  # Center
+        textColor=dark_text,
+    )
+    story.append(Spacer(1, 8))
+    story.append(Paragraph("<b>***End of Report***</b>", end_style))
 
     # Build PDF with background if letterhead image configured
     def draw_letterhead_bg(canvas_obj, doc_obj):
@@ -1023,7 +1095,20 @@ def generate_medical_report_pdf(
             except Exception as e:
                 logger.warning("Could not draw letterhead background image: %s", e)
 
-    doc.build(story, onFirstPage=draw_letterhead_bg, onLaterPages=draw_letterhead_bg)
+    def make_canvas(*args, **kwargs):
+        c = NumberedCanvas(*args, **kwargs)
+        c.is_letterhead = is_letterhead
+        c.has_letterhead_bg = has_letterhead_bg
+        c.footer_table = upper_footer_table
+        c.footer_bottom_margin = sig_bottom_pt
+        return c
+
+    doc.build(
+        story,
+        onFirstPage=draw_letterhead_bg,
+        onLaterPages=draw_letterhead_bg,
+        canvasmaker=make_canvas,
+    )
 
     # If the letterhead is a vector PDF, stamp the letterhead page underneath using pypdf
     if is_pdf_letterhead and letterhead_bg_image and os.path.exists(letterhead_bg_image):
@@ -1464,36 +1549,6 @@ def generate_payment_receipt_pdf(
     return output_path
 
 
-class NumberedCanvas(canvas.Canvas):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._saved_page_states = []
-        self.is_letterhead = False
-        self.has_letterhead_bg = False
-
-    def showPage(self):
-        self._saved_page_states.append(dict(self.__dict__))
-        self._startPage()
-
-    def save(self):
-        num_pages = len(self._saved_page_states)
-        for state in self._saved_page_states:
-            self.__dict__.update(state)
-            self.draw_page_number(num_pages)
-            super().showPage()
-        super().save()
-
-    def draw_page_number(self, page_count):
-        # Clean page numbering only if document exceeds 1 page
-        if page_count > 1:
-            self.saveState()
-            self.setFont("Helvetica", 7.5)
-            self.setFillColor(colors.HexColor("#64748B"))
-            page_text = f"Page {self._pageNumber} of {page_count}"
-            self.drawRightString(A4[0] - 36, 12, page_text)
-            self.restoreState()
-
-
 def infer_group_name(category_name: str = "", test_name: str = "", test_code: str = "") -> str:
     """Infers Department / Group header name matching standard pathology catalog."""
     cat_upper = (category_name or "").upper()
@@ -1649,6 +1704,7 @@ def generate_consolidated_booking_report_pdf(
     is_letterhead: bool = False,
     top_margin_mm: Optional[int] = None,
     bottom_margin_mm: Optional[int] = None,
+    signature_bottom_margin_mm: Optional[int] = None,
 ) -> str:
     """Renders a diagnostic report PDF containing all tests for a booking, matching the exact visual sample:
     - Identical header and footer formatting
@@ -1672,12 +1728,30 @@ def generate_consolidated_booking_report_pdf(
     is_image_letterhead = has_letterhead_bg and not is_pdf_letterhead
 
     mm_pt = 72.0 / 25.4
+
+    sig_margin_mm = signature_bottom_margin_mm
+    if sig_margin_mm is None or sig_margin_mm == 6:
+        custom_sig = booking_info.get("signature_bottom_margin_mm") or lab_info.get("signature_bottom_margin_mm")
+        custom_bottom = bottom_margin_mm or lab_info.get("letterhead_bottom_margin_mm")
+        if custom_sig and custom_sig != 6:
+            sig_margin_mm = custom_sig
+        elif custom_bottom and custom_bottom != 28:
+            sig_margin_mm = custom_bottom
+        elif custom_sig:
+            sig_margin_mm = custom_sig
+        elif custom_bottom:
+            sig_margin_mm = custom_bottom
+        else:
+            sig_margin_mm = 6
+
+    sig_bottom_pt = float(sig_margin_mm * mm_pt)
+
     if is_letterhead or has_letterhead_bg:
         top_m = float(top_margin_mm * mm_pt) if top_margin_mm else (48.0 * mm_pt)
-        bottom_m = float(bottom_margin_mm * mm_pt) if bottom_margin_mm else (28.0 * mm_pt)
+        bottom_m = max(float(bottom_margin_mm * mm_pt) if bottom_margin_mm else 85.0, sig_bottom_pt + 65.0)
     else:
         top_m = 24.0
-        bottom_m = 24.0
+        bottom_m = max(float(bottom_margin_mm * mm_pt) if bottom_margin_mm else 85.0, sig_bottom_pt + 65.0)
 
     doc = SimpleDocTemplate(
         output_path,
@@ -1907,29 +1981,43 @@ def generate_consolidated_booking_report_pdf(
         or "N/A"
     )
 
-    demo_left_text = (
-        f"<b>Name Of Patient</b> &nbsp;: &nbsp;{patient_name}<br/>"
-        f"<b>Age / Gender</b> &nbsp;&nbsp;&nbsp;&nbsp;: &nbsp;{age_str} Yrs / {gender_str}<br/>"
-        f"<b>Referred By</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &nbsp;{referred_by}"
-    )
-    demo_right_text = (
-        f"<b>Test Request ID</b> &nbsp;: &nbsp;{req_id}<br/>"
-        f"<b>Received Date</b> &nbsp;&nbsp;&nbsp;: &nbsp;{recv_date}<br/>"
-        f"<b>Reporting Date</b> &nbsp;&nbsp;: &nbsp;{rep_date}"
-    )
+    demo_table_data = [
+        [
+            Paragraph("<b>Name Of Patient</b>", demo_label_style),
+            Paragraph(f": &nbsp;{patient_name}", demo_label_style),
+            Paragraph("<b>Test Request ID</b>", demo_label_style),
+            Paragraph(f": &nbsp;{req_id}", demo_label_style),
+        ],
+        [
+            Paragraph("<b>Age / Gender</b>", demo_label_style),
+            Paragraph(f": &nbsp;{age_str} Yrs / {gender_str}", demo_label_style),
+            Paragraph("<b>Received Date</b>", demo_label_style),
+            Paragraph(f": &nbsp;{recv_date}", demo_label_style),
+        ],
+        [
+            Paragraph("<b>Referred By</b>", demo_label_style),
+            Paragraph(f": &nbsp;{referred_by}", demo_label_style),
+            Paragraph("<b>Reporting Date</b>", demo_label_style),
+            Paragraph(f": &nbsp;{rep_date}", demo_label_style),
+        ],
+    ]
 
     def build_demographics_table():
         demo_table = Table(
-            [[Paragraph(demo_left_text, demo_label_style), Paragraph(demo_right_text, demo_label_style)]],
-            colWidths=[265, 258],
+            demo_table_data,
+            colWidths=[88, 247, 85, 103],
         )
-        demo_table.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("TOPPADDING", (0, 0), (-1, -1), 1),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
-            ("LEFTPADDING", (0, 0), (-1, -1), 0),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ]))
+        demo_table.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 1),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
         return demo_table
 
     # 3. Footer Builder
@@ -1976,7 +2064,7 @@ def generate_consolidated_booking_report_pdf(
     if raw_code_type:
         code_type = str(raw_code_type).upper()
     else:
-        code_type = "QR_CODE" if enable_qr else "BARCODE"
+        code_type = "BARCODE"
 
     center_cell_elements = []
 
@@ -2237,8 +2325,18 @@ def generate_consolidated_booking_report_pdf(
             ]))
             story.append(pending_box)
 
-        story.append(Spacer(1, 12))
-        story.append(KeepTogether(complete_footer))
+        if rep_idx == len(effective_reports) - 1:
+            end_style = ParagraphStyle(
+                "EndOfReportC",
+                parent=styles["Normal"],
+                fontName="Helvetica-Bold",
+                fontSize=8,
+                leading=10,
+                alignment=1,  # Center
+                textColor=dark_text,
+            )
+            story.append(Spacer(1, 8))
+            story.append(Paragraph("<b>***End of Report***</b>", end_style))
 
     def draw_consolidated_letterhead_bg(canvas_obj, doc_obj):
         if is_image_letterhead and letterhead_bg_image and os.path.exists(letterhead_bg_image):
@@ -2261,6 +2359,8 @@ def generate_consolidated_booking_report_pdf(
         c = NumberedCanvas(*args, **kwargs)
         c.is_letterhead = is_letterhead
         c.has_letterhead_bg = has_letterhead_bg
+        c.footer_table = upper_footer_table
+        c.footer_bottom_margin = sig_bottom_pt
         return c
 
     doc.build(

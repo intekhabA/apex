@@ -574,6 +574,7 @@ async def download_booking_reports_pdf(
     top_margin_mm: Optional[int] = None,
     bottom_margin_mm: Optional[int] = None,
     footer_code_type: Optional[str] = Query(None, description="Footer code display: BARCODE, QR_CODE, BOTH, NONE"),
+    signature_bottom_margin_mm: Optional[int] = Query(None, description="Custom signature bottom margin in mm"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_lab_staff),
 ):
@@ -655,6 +656,7 @@ async def download_booking_reports_pdf(
         "show_qr_side_text": lab_settings.show_qr_side_text if (lab_settings and lab_settings.show_qr_side_text is not None) else True,
         "letterhead_image": letterhead_image,
         "use_letterhead_background": lab_settings.use_letterhead_background if (lab_settings and lab_settings.use_letterhead_background is not None) else True,
+        "signature_bottom_margin_mm": signature_bottom_margin_mm if signature_bottom_margin_mm is not None else (getattr(lab_settings, "signature_bottom_margin_mm", 6) if lab_settings else 6),
     }
     patient = booking.patient
     patient_info = {
@@ -742,6 +744,7 @@ async def download_booking_reports_pdf(
         is_letterhead=letterhead,
         top_margin_mm=actual_top_margin,
         bottom_margin_mm=actual_bottom_margin,
+        signature_bottom_margin_mm=signature_bottom_margin_mm,
     )
     await storage_service.persist_file(output_pdf_path, rel_pdf_path, content_type="application/pdf")
 

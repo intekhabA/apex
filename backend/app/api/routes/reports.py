@@ -399,6 +399,7 @@ async def render_and_persist_report_pdf(
     top_margin_mm: Optional[int] = None,
     bottom_margin_mm: Optional[int] = None,
     footer_code_type: Optional[str] = None,
+    signature_bottom_margin_mm: Optional[int] = None,
 ) -> str:
     lab_settings = lab.settings
 
@@ -481,6 +482,8 @@ async def render_and_persist_report_pdf(
         "primary_color_hex": lab_settings.primary_color_hex if lab_settings else "#0284c7",
         "letterhead_image": letterhead_image,
         "use_letterhead_background": lab_settings.use_letterhead_background if (lab_settings and lab_settings.use_letterhead_background is not None) else True,
+        "letterhead_bottom_margin_mm": eff_bottom_margin,
+        "signature_bottom_margin_mm": signature_bottom_margin_mm if signature_bottom_margin_mm is not None else (getattr(lab_settings, "signature_bottom_margin_mm", 6) if lab_settings else 6),
     }
     patient_info = {
         "name": report.patient.full_name if report.patient else "Patient",
@@ -589,6 +592,7 @@ async def render_and_persist_report_pdf(
         is_letterhead=is_letterhead,
         top_margin_mm=eff_top_margin,
         bottom_margin_mm=eff_bottom_margin,
+        signature_bottom_margin_mm=signature_bottom_margin_mm,
     )
     await storage_service.persist_file(output_pdf_path, rel_pdf_path, content_type="application/pdf")
     return rel_pdf_path
@@ -698,6 +702,7 @@ async def download_report_pdf(
     top_margin_mm: Optional[int] = Query(None, description="Custom top margin in mm for letterhead"),
     bottom_margin_mm: Optional[int] = Query(None, description="Custom bottom margin in mm for letterhead"),
     footer_code_type: Optional[str] = Query(None, description="Footer code display: BARCODE, QR_CODE, BOTH, NONE"),
+    signature_bottom_margin_mm: Optional[int] = Query(None, description="Custom signature bottom margin in mm"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_lab_staff),
 ):
@@ -735,11 +740,14 @@ async def download_report_pdf(
         if lab:
             eff_top = top_margin_mm
             eff_bottom = bottom_margin_mm
-            if letterhead and lab.settings:
+            eff_sig_bottom = signature_bottom_margin_mm
+            if lab.settings:
                 if eff_top is None and getattr(lab.settings, "letterhead_top_margin_mm", None):
                     eff_top = lab.settings.letterhead_top_margin_mm
                 if eff_bottom is None and getattr(lab.settings, "letterhead_bottom_margin_mm", None):
                     eff_bottom = lab.settings.letterhead_bottom_margin_mm
+                if eff_sig_bottom is None and getattr(lab.settings, "signature_bottom_margin_mm", None):
+                    eff_sig_bottom = lab.settings.signature_bottom_margin_mm
 
             rel_pdf_path = await render_and_persist_report_pdf(
                 report=report,
@@ -751,6 +759,7 @@ async def download_report_pdf(
                 top_margin_mm=eff_top,
                 bottom_margin_mm=eff_bottom,
                 footer_code_type=footer_code_type,
+                signature_bottom_margin_mm=eff_sig_bottom,
             )
 
     if not await storage_service.file_exists(rel_pdf_path):

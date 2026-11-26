@@ -17,13 +17,23 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column('contact_settings', sa.Column('smtp_host', sa.String(length=255), nullable=True))
-    op.add_column('contact_settings', sa.Column('smtp_port', sa.Integer(), server_default='587', nullable=True))
-    op.add_column('contact_settings', sa.Column('smtp_user', sa.String(length=255), nullable=True))
-    op.add_column('contact_settings', sa.Column('smtp_password', sa.String(length=255), nullable=True))
-    op.add_column('contact_settings', sa.Column('smtp_from_email', sa.String(length=255), nullable=True))
-    op.add_column('contact_settings', sa.Column('smtp_from_name', sa.String(length=100), server_default='TrustMyLab Notifications', nullable=True))
-    op.add_column('contact_settings', sa.Column('smtp_use_tls', sa.Boolean(), server_default='1', nullable=True))
+    conn = op.get_bind()
+    inspector = sa.inspect(conn)
+    cols = [c['name'] for c in inspector.get_columns('contact_settings')]
+    if 'smtp_host' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_host', sa.String(length=255), nullable=True))
+    if 'smtp_port' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_port', sa.Integer(), server_default='587', nullable=True))
+    if 'smtp_user' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_user', sa.String(length=255), nullable=True))
+    if 'smtp_password' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_password', sa.String(length=255), nullable=True))
+    if 'smtp_from_email' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_from_email', sa.String(length=255), nullable=True))
+    if 'smtp_from_name' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_from_name', sa.String(length=100), server_default='TrustMyLab Notifications', nullable=True))
+    if 'smtp_use_tls' not in cols:
+        op.add_column('contact_settings', sa.Column('smtp_use_tls', sa.Boolean(), server_default='1', nullable=True))
 
 
 def downgrade() -> None:

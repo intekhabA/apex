@@ -19,6 +19,7 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
   const [qrSideText, setQrSideText] = useState<boolean>(true);
   const [topMarginMm, setTopMarginMm] = useState<number>(48);
   const [bottomMarginMm, setBottomMarginMm] = useState<number>(28);
+  const [sigBottomMarginMm, setSigBottomMarginMm] = useState<number>(6);
   const [useLetterheadBg, setUseLetterheadBg] = useState<boolean>(true);
   const [footerCodeType, setFooterCodeType] = useState<'BARCODE' | 'QR_CODE' | 'BOTH' | 'NONE'>('BARCODE');
   const [timezone, setTimezone] = useState<string>('Asia/Kolkata');
@@ -45,6 +46,7 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
       setQrSideText(lab.settings.show_qr_side_text ?? true);
       setTopMarginMm(lab.settings.letterhead_top_margin_mm ?? 48);
       setBottomMarginMm(lab.settings.letterhead_bottom_margin_mm ?? 28);
+      setSigBottomMarginMm(lab.settings.signature_bottom_margin_mm ?? 6);
       setUseLetterheadBg(lab.settings.use_letterhead_background ?? true);
       setTimezone(lab.settings.timezone || 'Asia/Kolkata');
     }
@@ -72,6 +74,7 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
       show_qr_side_text: qrSideText,
       letterhead_top_margin_mm: topMarginMm,
       letterhead_bottom_margin_mm: bottomMarginMm,
+      signature_bottom_margin_mm: sigBottomMarginMm,
       use_letterhead_background: useLetterheadBg,
       timezone: timezone || 'Asia/Kolkata',
     });
@@ -633,6 +636,26 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
                       </div>
                       <span className="text-[10px] text-slate-400 block mt-0.5">
                         Height reserved at page bottom for letterhead footer.
+                      </span>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Footer Section Bottom Margin (mm):
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={0}
+                          max={60}
+                          value={sigBottomMarginMm}
+                          onChange={(e) => setSigBottomMarginMm(Math.max(0, parseInt(e.target.value) || 0))}
+                          className="w-16 px-2 py-1 text-xs border border-slate-300 rounded-lg text-slate-800 font-bold text-center focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                        />
+                        <span className="text-[11px] text-slate-500">mm (~{(sigBottomMarginMm / 25.4).toFixed(1)} in)</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        Distance from page bottom edge for the entire bottom section (Printed By, Barcode, Signature).
                       </span>
                     </div>
                   </div>

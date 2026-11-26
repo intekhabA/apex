@@ -71,6 +71,7 @@ class LaboratorySettingsUpdate(BaseModel):
     show_qr_side_text: Optional[bool] = None
     letterhead_top_margin_mm: Optional[int] = None
     letterhead_bottom_margin_mm: Optional[int] = None
+    signature_bottom_margin_mm: Optional[int] = None
     letterhead_image_url: Optional[str] = None
     use_letterhead_background: Optional[bool] = None
     primary_color_hex: Optional[str] = None
@@ -95,6 +96,7 @@ class LaboratorySettingsResponse(LaboratorySettingsUpdate):
     show_qr_side_text: bool = True
     letterhead_top_margin_mm: Optional[int] = 48
     letterhead_bottom_margin_mm: Optional[int] = 28
+    signature_bottom_margin_mm: Optional[int] = 6
     letterhead_image_url: Optional[str] = None
     use_letterhead_background: bool = True
     notify_on_booking: bool = True

@@ -22,7 +22,8 @@ const settingsSchema = z.object({
   show_qr_side_text: z.boolean(),
   use_letterhead_background: z.boolean().optional(),
   letterhead_top_margin_mm: z.coerce.number().min(10).max(120).optional(),
-  letterhead_bottom_margin_mm: z.coerce.number().min(10).max(100).optional(),
+  letterhead_bottom_margin_mm: z.coerce.number().min(10).max(120).optional(),
+  signature_bottom_margin_mm: z.coerce.number().min(0).max(120).optional(),
   primary_color_hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Must be valid hex color (e.g. #0284c7)'),
   secondary_color_hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Must be valid hex color'),
   default_signatory_name: z.string().optional(),
@@ -89,6 +90,7 @@ export const ReportSettingsPage: React.FC = () => {
         use_letterhead_background: settings.use_letterhead_background ?? true,
         letterhead_top_margin_mm: settings.letterhead_top_margin_mm ?? 48,
         letterhead_bottom_margin_mm: settings.letterhead_bottom_margin_mm ?? 28,
+        signature_bottom_margin_mm: settings.signature_bottom_margin_mm ?? 6,
         primary_color_hex: settings.primary_color_hex || '#0284c7',
         secondary_color_hex: settings.secondary_color_hex || '#0f172a',
         default_signatory_name: settings.default_signatory_name || '',
@@ -693,7 +695,7 @@ export const ReportSettingsPage: React.FC = () => {
                 </div>
 
                 {/* Clearance Margins */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Header Clearance Margin (mm)
@@ -717,6 +719,18 @@ export const ReportSettingsPage: React.FC = () => {
                       {...register('letterhead_bottom_margin_mm')}
                     />
                     <span className="text-[11px] text-slate-400 mt-1 block">Default: 28 mm (~1.1 in) — Bottom space reserved for footer graphic</span>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Footer Section Bottom Margin (mm)
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={120}
+                      {...register('signature_bottom_margin_mm')}
+                    />
+                    <span className="text-[11px] text-slate-400 mt-1 block">Default: 6 mm (~0.24 in) — Distance from page bottom edge for the entire bottom section (Printed By, Barcode, and Signature)</span>
                   </div>
                 </div>
               </div>
