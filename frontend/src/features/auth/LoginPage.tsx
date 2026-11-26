@@ -8,6 +8,7 @@ import { authApi } from '@/api/authService';
 import { Input, Button, Alert } from '@/components/ui';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { LabBranding } from '@/types';
+import { useSEO } from '@/hooks/useSEO';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -17,6 +18,12 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginPage: React.FC = () => {
+  useSEO({
+    title: 'Sign In — TrustMyLab Workstation Portal',
+    canonical: 'https://trustmylab.in/login',
+    noIndex: true,
+  });
+
   const { login, isLoggingIn } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

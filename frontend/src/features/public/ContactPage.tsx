@@ -20,6 +20,7 @@ import { contactApi } from '@/api/contactService';
 import { ContactQueryCreatePayload } from '@/types/contact';
 import { Button, Input, Card, toast } from '@/components/ui';
 import { Link } from 'react-router-dom';
+import { useSEO } from '@/hooks/useSEO';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Please enter your full name'),
@@ -36,6 +37,12 @@ const contactSchema = z.object({
 type ContactFormData = z.infer<typeof contactSchema>;
 
 export const ContactPage: React.FC = () => {
+  useSEO({
+    title: 'Contact Clinical Sales & Support — TrustMyLab LIMS',
+    description: 'Schedule a tailored demo for your pathology or radiology center. Contact TrustMyLab sales and engineering support in Cyber City, Gurugram.',
+    canonical: 'https://trustmylab.in/contact',
+  });
+
   const [submitting, setSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<{
     ticket_id: string;
@@ -212,9 +219,9 @@ export const ContactPage: React.FC = () => {
                     >
                       Submit Another Inquiry
                     </Button>
-                    <Link to="/pricing">
+                    <Link to="/">
                       <Button variant="primary" className="text-xs gap-1.5">
-                        Explore Plans & Pricing <ArrowRight className="w-3.5 h-3.5" />
+                        Return to Homepage <ArrowRight className="w-3.5 h-3.5" />
                       </Button>
                     </Link>
                   </div>
@@ -521,12 +528,12 @@ export const ContactPage: React.FC = () => {
               <p className="text-xs text-slate-300 leading-relaxed">
                 Schedule a 20-minute tailored walkthrough of our multi-tenant LIMS, automated reference flag analyzer, and sealed QR reporting engine.
               </p>
-              <Link
-                to="/pricing"
+              <a
+                href="#contact-form"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand-300 hover:text-white transition-colors pt-1"
               >
-                Compare Enterprise Editions &rarr;
-              </Link>
+                Request Custom Enterprise Quote &rarr;
+              </a>
             </div>
           </div>
         </div>

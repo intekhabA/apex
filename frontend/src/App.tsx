@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from '@/layouts/AppLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -9,7 +9,8 @@ import { ProfilePage } from '@/features/auth/ProfilePage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { UnauthorizedPage } from '@/features/auth/UnauthorizedPage';
 import { NotFoundPage } from '@/features/common/NotFoundPage';
-import { HomePage, PricingPage, ContactPage } from '@/features/public';
+import { HomePage, ContactPage } from '@/features/public';
+// import { PricingPage } from '@/features/public'; // Commented for future use
 import { LabsListPage } from '@/features/superadmin/LabsListPage';
 import { ImagingTemplatesPage } from '@/features/superadmin/ImagingTemplatesPage';
 import { SEOManagementPage } from '@/features/superadmin/SEOManagementPage';
@@ -61,7 +62,9 @@ export const App: React.FC = () => {
           {/* Public Landing & Marketing Routes */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/pricing" element={<PricingPage />} />
+            {/* Pricing route commented out for future use; redirected to contact */}
+            {/* <Route path="/pricing" element={<PricingPage />} /> */}
+            <Route path="/pricing" element={<Navigate to="/contact" replace />} />
             <Route path="/contact" element={<ContactPage />} />
           </Route>
 

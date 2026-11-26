@@ -10,6 +10,7 @@ export interface SEOProps {
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
+  noIndex?: boolean;
 }
 
 export function useSEO(props?: SEOProps) {
@@ -20,14 +21,7 @@ export function useSEO(props?: SEOProps) {
   });
 
   useEffect(() => {
-    // 1. Page Title
-    const activeTitle =
-      props?.title ||
-      publicSEO?.meta_title ||
-      'TrustMyLab — Multi-Tenant Diagnostic Laboratory Management System (LIMS)';
-    document.title = activeTitle;
-
-    // 2. Helper to set or create meta tag
+    // Helper to set or create meta tag
     const setMetaTag = (attribute: string, value: string, content: string) => {
       let element = document.querySelector(`meta[${attribute}="${value}"]`);
       if (!element) {
@@ -37,6 +31,20 @@ export function useSEO(props?: SEOProps) {
       }
       element.setAttribute('content', content);
     };
+
+    // 1. Robots Indexing Directives
+    if (props?.noIndex) {
+      setMetaTag('name', 'robots', 'noindex, nofollow');
+    } else {
+      setMetaTag('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    }
+
+    // 2. Page Title
+    const activeTitle =
+      props?.title ||
+      publicSEO?.meta_title ||
+      'TrustMyLab — Multi-Tenant Diagnostic Laboratory Management System (LIMS)';
+    document.title = activeTitle;
 
     // 3. Meta Description
     const activeDesc =

@@ -43,9 +43,12 @@ export const PublicFooter: React.FC = () => {
               <li>
                 <Link to="/contact" className="hover:text-white transition-colors">Contact & Support</Link>
               </li>
+              {/* Pricing & Plans commented out for future use */}
+              {/*
               <li>
                 <Link to="/pricing" className="hover:text-white transition-colors font-medium text-brand-400">Pricing & Plans</Link>
               </li>
+              */}
               <li>
                 <a href="/#features" className="hover:text-white transition-colors">Sample Tracking</a>
               </li>

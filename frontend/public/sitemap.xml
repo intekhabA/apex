@@ -6,23 +6,15 @@
   <!-- Homepage Landing Page -->
   <url>
     <loc>https://trustmylab.in/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-11-26</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.00</priority>
   </url>
 
-  <!-- Pricing, ROI Calculator & Tier Comparison -->
+  <!-- Contact Clinical Sales & Enterprise Support -->
   <url>
-    <loc>https://trustmylab.in/pricing</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-
-  <!-- Laboratory Staff & Clinician Login Gateway -->
-  <url>
-    <loc>https://trustmylab.in/login</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://trustmylab.in/contact</loc>
+    <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>

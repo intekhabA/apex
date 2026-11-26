@@ -21,10 +21,10 @@ export const PublicHeader: React.FC = () => {
           Automated Biological Reference Calculator & HMAC SHA-256 Verified Medical Reports
         </span>
         <Link
-          to="/pricing"
+          to="/contact"
           className="underline hover:text-brand-300 transition-colors font-medium ml-1"
         >
-          Explore Pricing &rarr;
+          Schedule a Live Demo &rarr;
         </Link>
       </div>
 
@@ -69,6 +69,8 @@ export const PublicHeader: React.FC = () => {
             >
               Solutions
             </a>
+            {/* Pricing Navigation Link commented out for future use */}
+            {/*
             <Link
               to="/pricing"
               className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors relative ${
@@ -83,6 +85,7 @@ export const PublicHeader: React.FC = () => {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
               </span>
             </Link>
+            */}
             <Link
               to="/contact"
               className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -120,7 +123,7 @@ export const PublicHeader: React.FC = () => {
                   Sign In
                 </Link>
                 <Link
-                  to="/pricing"
+                  to="/contact"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-brand-600 text-white shadow-sm hover:bg-brand-700 transition-all shadow-brand-600/20 group"
                 >
                   <span>Start Free Trial</span>
@@ -170,6 +173,8 @@ export const PublicHeader: React.FC = () => {
             >
               Solutions
             </a>
+            {/* Mobile Pricing Link commented out for future use */}
+            {/*
             <Link
               to="/pricing"
               onClick={() => setMobileMenuOpen(false)}
@@ -182,6 +187,7 @@ export const PublicHeader: React.FC = () => {
                 Plans
               </span>
             </Link>
+            */}
             <Link
               to="/contact"
               onClick={() => setMobileMenuOpen(false)}
@@ -219,7 +225,7 @@ export const PublicHeader: React.FC = () => {
                   Sign In to Workstation
                 </Link>
                 <Link
-                  to="/pricing"
+                  to="/contact"
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full text-center px-4 py-2.5 rounded-lg text-base font-semibold bg-brand-600 text-white shadow-sm hover:bg-brand-700"
                 >

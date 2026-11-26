@@ -147,18 +147,28 @@ export const HomePage: React.FC = () => {
             {/* Primary & Secondary Action CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <Link
-                to="/pricing"
+                to="/contact"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-semibold text-base bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white shadow-xl shadow-brand-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
               >
                 <span>Start 14-Day Free Trial</span>
                 <ArrowRight className="w-5 h-5" />
               </Link>
 
+              {/* Pricing link commented out for future use */}
+              {/*
               <Link
                 to="/pricing"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white/10 hover:bg-white/15 border border-white/20 text-white backdrop-blur-md transition-all active:scale-[0.98]"
               >
                 <span>Explore Transparent Pricing</span>
+                <ChevronRight className="w-5 h-5 text-slate-400" />
+              </Link>
+              */}
+              <Link
+                to="/contact"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white/10 hover:bg-white/15 border border-white/20 text-white backdrop-blur-md transition-all active:scale-[0.98]"
+              >
+                <span>Schedule Clinical Walkthrough</span>
                 <ChevronRight className="w-5 h-5 text-slate-400" />
               </Link>
             </div>
@@ -962,11 +972,21 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+              {/* Pricing comparison CTA commented out for future use */}
+              {/*
               <Link
                 to="/pricing"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span>Compare All Features & Pricing</span>
+                <ArrowRight className="w-5 h-5 text-brand-600" />
+              </Link>
+              */}
+              <Link
+                to="/contact"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <span>Schedule a Comprehensive Platform Demo</span>
                 <ArrowRight className="w-5 h-5 text-brand-600" />
               </Link>
             </div>
@@ -1100,11 +1120,21 @@ export const HomePage: React.FC = () => {
             Join hundreds of diagnostic centers delivering verified, tamper-proof medical reports. Start your 14-day free trial today.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
+            {/* Pricing link commented out for future use */}
+            {/*
             <Link
               to="/pricing"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <span>View Plans & Pricing</span>
+              <ArrowRight className="w-5 h-5 text-brand-600" />
+            </Link>
+            */}
+            <Link
+              to="/contact"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>Request Laboratory Onboarding</span>
               <ArrowRight className="w-5 h-5 text-brand-600" />
             </Link>
             <Link
