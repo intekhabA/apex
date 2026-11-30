@@ -1,6 +1,6 @@
 import os
 import secrets
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
@@ -637,6 +637,39 @@ async def finalize_report(
         .where(Laboratory.id == report.lab_id)
     )
     lab = lab_res.scalar_one()
+
+    # Enforce active laboratory status
+    if not lab.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Laboratory account is deactivated. Please contact support.",
+        )
+
+    # Enforce active subscription
+    if lab.subscription_expires_at:
+        now = datetime.now(timezone.utc)
+        exp = lab.subscription_expires_at if lab.subscription_expires_at.tzinfo else lab.subscription_expires_at.replace(tzinfo=timezone.utc)
+        if exp < now:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Laboratory subscription expired on {exp.strftime('%d-%b-%Y')}. Please contact support to renew your subscription.",
+            )
+
+    # Enforce PDF report generation quota
+    report_count_res = await db.execute(
+        select(func.count(Report.id)).where(
+            Report.lab_id == report.lab_id,
+            Report.status == ReportStatus.FINAL,
+            Report.deleted_at.is_(None),
+        )
+    )
+    used_reports = report_count_res.scalar() or 0
+    max_reports = lab.max_reports if lab.max_reports is not None else 500
+    if used_reports >= max_reports:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"PDF report creation limit reached ({used_reports}/{max_reports}). Please contact support to increase your report quota.",
+        )
 
     # Generate or reuse verification token
     if not report.verification_token:

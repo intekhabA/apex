@@ -183,6 +183,20 @@ async def create_booking(
         select(Laboratory).options(selectinload(Laboratory.settings)).where(Laboratory.id == current_user.lab_id)
     )
     lab = lab_res.scalar_one_or_none()
+    if lab:
+        if not lab.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Laboratory account is deactivated. Please contact support.",
+            )
+        if lab.subscription_expires_at:
+            now = datetime.datetime.now(datetime.timezone.utc)
+            exp = lab.subscription_expires_at if lab.subscription_expires_at.tzinfo else lab.subscription_expires_at.replace(tzinfo=datetime.timezone.utc)
+            if exp < now:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Laboratory subscription expired on {exp.strftime('%d-%b-%Y')}. Please contact support to renew your subscription.",
+                )
 
     # 2. Process Items and calculate prices
     booking_items_to_create = []

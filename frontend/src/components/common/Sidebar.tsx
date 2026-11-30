@@ -21,6 +21,7 @@ import {
   X,
   Globe,
   Mail,
+  CreditCard,
 } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useUIStore } from '@/store/uiStore';
@@ -83,6 +84,7 @@ export const Sidebar: React.FC = () => {
     const adminLinks =
       role === 'LAB_ADMIN'
         ? [
+            { to: '/settings/subscription', label: 'Subscription & Quota', icon: CreditCard },
             { to: '/settings/lab', label: 'Laboratory Profile', icon: Building2 },
             { to: '/settings/staff', label: 'Staff Management', icon: Users },
             { to: '/settings/reports', label: 'Report Settings', icon: Settings },

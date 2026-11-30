@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Modal, Input, Button, Alert, toast } from '@/components/ui';
+import { Modal, Input, Button, toast } from '@/components/ui';
 import { labApi } from '@/api/labService';
 import { UserCreatePayload } from '@/types';
 
@@ -86,9 +86,19 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
       maxWidth="3xl"
     >
       {errorMessage && (
-        <Alert type="error" className="mb-5" onDismiss={() => setErrorMessage(null)}>
-          {errorMessage}
-        </Alert>
+        <div className="mb-5 p-4 bg-rose-50 border border-rose-300 rounded-xl space-y-2">
+          <p className="text-xs font-semibold text-rose-800">{errorMessage}</p>
+          {errorMessage.toLowerCase().includes('contact support') && (
+            <div>
+              <a
+                href="mailto:support@trustmylab.in?subject=Request%20to%20Increase%20Staff%20User%20Limit"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow-xs"
+              >
+                Contact Support to Upgrade Plan
+              </a>
+            </div>
+          )}
+        </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

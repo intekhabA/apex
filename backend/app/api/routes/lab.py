@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Request, UploadFile, File, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,12 +18,14 @@ from app.core.permissions import (
 from app.core.security import get_password_hash
 from app.models.laboratory import Laboratory, LaboratorySettings
 from app.models.user import User, UserRole
+from app.models.report import Report, ReportStatus
 from app.schemas.common import APIResponse, paginate_meta
 from app.schemas.laboratory import (
     LaboratoryResponse,
     LaboratoryUpdate,
     LaboratorySettingsResponse,
     LaboratorySettingsUpdate,
+    LaboratorySubscriptionResponse,
 )
 from app.schemas.user import (
     UserCreate,
@@ -97,6 +100,94 @@ async def update_lab_profile(
         success=True,
         message="Laboratory profile updated successfully.",
         data=LaboratoryResponse.model_validate(lab),
+    )
+
+
+@router.get("/subscription", response_model=APIResponse[LaboratorySubscriptionResponse])
+async def get_lab_subscription_status(
+    lab_id: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_lab_staff),
+):
+    """Retrieve laboratory subscription details, remaining duration, and resource quota consumption."""
+    target_lab_id = current_user.lab_id
+    user_role_str = getattr(current_user.role, "value", str(current_user.role))
+    if user_role_str == "SUPER_ADMIN":
+        if lab_id:
+            target_lab_id = lab_id
+        elif not target_lab_id:
+            first_lab = await db.execute(
+                select(Laboratory).where(Laboratory.deleted_at.is_(None)).order_by(Laboratory.created_at)
+            )
+            target_lab = first_lab.scalar_one_or_none()
+            if target_lab:
+                target_lab_id = str(target_lab.id)
+
+    if not target_lab_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No active laboratory assigned.")
+
+    lab_res = await db.execute(
+        select(Laboratory).where(Laboratory.id == target_lab_id, Laboratory.deleted_at.is_(None))
+    )
+    lab = lab_res.scalar_one_or_none()
+    if not lab:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Laboratory not found.")
+
+    # Staff count
+    staff_res = await db.execute(
+        select(func.count(User.id)).where(User.lab_id == target_lab_id, User.deleted_at.is_(None))
+    )
+    used_users = staff_res.scalar() or 0
+
+    # Finalized PDF Reports count
+    reports_res = await db.execute(
+        select(func.count(Report.id)).where(
+            Report.lab_id == target_lab_id,
+            Report.status == ReportStatus.FINAL,
+            Report.deleted_at.is_(None),
+        )
+    )
+    used_reports = reports_res.scalar() or 0
+
+    max_users = lab.max_users if lab.max_users is not None else 4
+    max_reports = lab.max_reports if lab.max_reports is not None else 500
+
+    # Subscription expiration calculations
+    remaining_days = None
+    is_expired = False
+    is_expiring_soon = False
+    if lab.subscription_expires_at:
+        now = datetime.now(timezone.utc)
+        exp = lab.subscription_expires_at if lab.subscription_expires_at.tzinfo else lab.subscription_expires_at.replace(tzinfo=timezone.utc)
+        delta_sec = (exp - now).total_seconds()
+        remaining_days = max(0, int(delta_sec // 86400))
+        is_expired = delta_sec < 0
+        is_expiring_soon = not is_expired and remaining_days <= 30
+
+    reports_near_limit = used_reports >= int(max_reports * 0.85)
+    is_reports_limit_reached = used_reports >= max_reports
+
+    data = LaboratorySubscriptionResponse(
+        lab_id=str(lab.id),
+        lab_name=lab.name,
+        lab_code=lab.code,
+        subscription_plan=lab.subscription_plan or "STANDARD",
+        subscription_expires_at=lab.subscription_expires_at,
+        remaining_days=remaining_days,
+        is_expired=is_expired,
+        is_expiring_soon=is_expiring_soon,
+        max_users=max_users,
+        used_users=used_users,
+        max_reports=max_reports,
+        used_reports=used_reports,
+        reports_near_limit=reports_near_limit,
+        is_reports_limit_reached=is_reports_limit_reached,
+    )
+
+    return APIResponse(
+        success=True,
+        message="Subscription & quota consumption retrieved successfully.",
+        data=data,
     )
 
 
@@ -455,6 +546,42 @@ async def create_lab_staff(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Laboratory administrators cannot provision Super Admin platform roles.",
+        )
+
+    # Verify Laboratory exists and check subscription & user quotas
+    lab_res = await db.execute(
+        select(Laboratory).where(Laboratory.id == current_user.lab_id, Laboratory.deleted_at.is_(None))
+    )
+    lab = lab_res.scalar_one_or_none()
+    if not lab:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Laboratory not found.")
+
+    if not lab.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Laboratory account is deactivated. Please contact support.",
+        )
+
+    # Check subscription expiration
+    if lab.subscription_expires_at:
+        now = datetime.now(timezone.utc)
+        exp = lab.subscription_expires_at if lab.subscription_expires_at.tzinfo else lab.subscription_expires_at.replace(tzinfo=timezone.utc)
+        if exp < now:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Your laboratory subscription expired on {exp.strftime('%d-%b-%Y')}. Please contact support to renew your subscription.",
+            )
+
+    # Check staff user limit
+    user_count_res = await db.execute(
+        select(func.count(User.id)).where(User.lab_id == current_user.lab_id, User.deleted_at.is_(None))
+    )
+    user_count = user_count_res.scalar() or 0
+    max_users = lab.max_users if lab.max_users is not None else 4
+    if user_count >= max_users:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"User limit reached. Your laboratory plan allows a maximum of {max_users} users ({user_count} active). Please contact support to add new users.",
         )
 
     # Check email uniqueness

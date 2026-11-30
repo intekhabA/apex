@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Plus, Search, Power, Mail, FileBadge, Shield, Pencil } from 'lucide-react';
+import { Users, Plus, Search, Power, Mail, FileBadge, Shield, Pencil, AlertTriangle } from 'lucide-react';
 import { labApi } from '@/api/labService';
 import { useAuthStore } from '@/store/authStore';
 import { Button, Input, Badge, Card, LoadingSpinner, toast, confirmDialog, Pagination } from '@/components/ui';
@@ -28,6 +28,15 @@ export const StaffManagementPage: React.FC = () => {
   });
   const staff = staffData?.items || [];
   const meta = staffData?.meta;
+
+  const { data: sub } = useQuery({
+    queryKey: ['labSubscription'],
+    queryFn: () => labApi.getSubscription(),
+  });
+
+  const maxUsers = sub?.max_users || 4;
+  const totalStaffCount = meta?.total ?? staff.length;
+  const isLimitReached = totalStaffCount >= maxUsers;
 
   const toggleStatusMutation = useMutation({
     mutationFn: ({ userId, isActive }: { userId: string; isActive: boolean; fullName: string }) =>
@@ -106,6 +115,29 @@ export const StaffManagementPage: React.FC = () => {
         </Button>
       </div>
 
+      {/* Staff Limit Alert Banner */}
+      {isLimitReached && (
+        <div className="p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                Staff User Quota Reached ({totalStaffCount} / {maxUsers} Seats)
+              </h4>
+              <p className="text-xs text-amber-800 mt-0.5">
+                Your laboratory plan allows a maximum of <strong>{maxUsers} users</strong>. If you need to add more team members, please contact support to increase your user limit.
+              </p>
+            </div>
+          </div>
+          <a
+            href="mailto:support@trustmylab.in?subject=Request%20to%20Increase%20Staff%20Limit"
+            className="shrink-0 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+          >
+            Contact Support
+          </a>
+        </div>
+      )}
+
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200">
         <div className="w-full sm:w-80">
@@ -116,8 +148,14 @@ export const StaffManagementPage: React.FC = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <div className="text-xs font-semibold text-slate-500">
-          Total Members: <strong className="text-slate-800">{staff.length}</strong>
+        <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
+          <span>
+            Staff Quota: <strong className={isLimitReached ? 'text-amber-700 font-extrabold' : 'text-slate-800'}>{totalStaffCount} / {maxUsers}</strong>
+          </span>
+          <span className="text-slate-300">|</span>
+          <span>
+            Showing: <strong className="text-slate-800">{filteredStaff.length}</strong>
+          </span>
         </div>
       </div>
 

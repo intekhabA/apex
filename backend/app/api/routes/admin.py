@@ -1,5 +1,6 @@
 import os
 from typing import List, Optional
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,7 @@ from app.models.laboratory import Laboratory, LaboratorySettings
 from app.models.user import User, UserRole
 from app.models.patient import Patient
 from app.models.test import Test, TestCategory, LabTestPrice
+from app.models.report import Report, ReportStatus
 from app.models.imaging_template import ImagingTemplate
 from app.schemas.common import APIResponse, MessageResponse, paginate_meta
 from app.schemas.laboratory import (
@@ -124,6 +126,12 @@ async def onboard_laboratory(
             detail=f"User with email '{payload.initial_admin_email}' already exists.",
         )
 
+    # Compute subscription expiry date
+    expires_at = payload.subscription_expires_at
+    if not expires_at:
+        months = getattr(payload, "subscription_duration_months", None) or 12
+        expires_at = datetime.now(timezone.utc) + timedelta(days=int(months * 30.5))
+
     # 3. Create Laboratory
     lab = Laboratory(
         code=payload.code.upper(),
@@ -141,6 +149,9 @@ async def onboard_laboratory(
         country=payload.country,
         logo_url=payload.logo_url,
         subscription_plan=payload.subscription_plan,
+        subscription_expires_at=expires_at,
+        max_users=payload.max_users if payload.max_users is not None else 4,
+        max_reports=payload.max_reports if payload.max_reports is not None else 500,
         is_active=True,
     )
     db.add(lab)
@@ -242,6 +253,24 @@ async def get_laboratory(
     )
     staff_count = staff_count_res.scalar() or 0
 
+    report_count_res = await db.execute(
+        select(func.count(Report.id)).where(
+            Report.lab_id == lab_id,
+            Report.status == ReportStatus.FINAL,
+            Report.deleted_at.is_(None),
+        )
+    )
+    report_count = report_count_res.scalar() or 0
+
+    remaining_days = None
+    is_subscription_expired = False
+    if lab.subscription_expires_at:
+        now = datetime.now(timezone.utc)
+        exp = lab.subscription_expires_at if lab.subscription_expires_at.tzinfo else lab.subscription_expires_at.replace(tzinfo=timezone.utc)
+        delta_sec = (exp - now).total_seconds()
+        remaining_days = max(0, int(delta_sec // 86400))
+        is_subscription_expired = delta_sec < 0
+
     detail = LaboratoryDetailResponse(
         id=str(lab.id),
         name=lab.name,
@@ -258,13 +287,18 @@ async def get_laboratory(
         postal_code=lab.postal_code,
         country=lab.country,
         logo_url=lab.logo_url,
-        subscription_plan=lab.subscription_plan,
+        subscription_plan=lab.subscription_plan or "STANDARD",
         subscription_expires_at=lab.subscription_expires_at,
+        max_users=lab.max_users if lab.max_users is not None else 4,
+        max_reports=lab.max_reports if lab.max_reports is not None else 500,
         is_active=lab.is_active,
         created_at=lab.created_at,
         updated_at=lab.updated_at,
         settings=LaboratorySettingsResponse.model_validate(lab.settings) if lab.settings else None,
         staff_count=staff_count,
+        report_count=report_count,
+        remaining_days=remaining_days,
+        is_subscription_expired=is_subscription_expired,
     )
 
     return APIResponse(

@@ -6,6 +6,7 @@ import {
   LaboratoryUpdatePayload,
   LaboratorySettings,
   LaboratorySettingsUpdatePayload,
+  LaboratorySubscription,
   UserResponse,
   UserCreatePayload,
   UserUpdatePayload,
@@ -62,6 +63,15 @@ export const labApi = {
     const res = await apiClient.get<APIResponse<LaboratorySettings>>(url);
     if (!res.data.success || !res.data.data) {
       throw new Error(res.data.message || 'Failed to fetch laboratory settings');
+    }
+    return res.data.data;
+  },
+
+  getSubscription: async (labId?: string): Promise<LaboratorySubscription> => {
+    const url = labId ? `/lab/subscription?lab_id=${labId}` : '/lab/subscription';
+    const res = await apiClient.get<APIResponse<LaboratorySubscription>>(url);
+    if (!res.data.success || !res.data.data) {
+      throw new Error(res.data.message || 'Failed to fetch subscription status');
     }
     return res.data.data;
   },

@@ -10,6 +10,13 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.database import get_db
 
+# Passlib compatibility with bcrypt >= 4.1.0
+import bcrypt
+if not hasattr(bcrypt, "__about__"):
+    class _BcryptAbout:
+        __version__ = getattr(bcrypt, "__version__", "4.0.1")
+    bcrypt.__about__ = _BcryptAbout()
+
 # CryptContext using bcrypt
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security_bearer = HTTPBearer(auto_error=False)

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Building2, User } from 'lucide-react';
+import { Building2, User, CreditCard } from 'lucide-react';
 import { Modal, Input, Button, Alert, toast } from '@/components/ui';
 import { adminApi } from '@/api/adminService';
 import { LaboratoryCreatePayload } from '@/types';
@@ -19,6 +19,9 @@ const labSchema = z.object({
   state: z.string().min(2, 'State is required'),
   postal_code: z.string().min(3, 'Postal code is required'),
   subscription_plan: z.string(),
+  subscription_duration_months: z.coerce.number().default(12),
+  max_users: z.coerce.number().min(1, 'At least 1 user is required').default(4),
+  max_reports: z.coerce.number().min(1, 'At least 1 report is required').default(500),
   initial_admin_first_name: z.string().min(1, 'Admin first name required'),
   initial_admin_last_name: z.string().min(1, 'Admin last name required'),
   initial_admin_email: z.string().email('Valid admin email required'),
@@ -44,9 +47,12 @@ export const AddLabModal: React.FC<AddLabModalProps> = ({ isOpen, onClose, onSuc
     reset,
     formState: { errors },
   } = useForm<FormData>({
-    resolver: zodResolver(labSchema),
+    resolver: zodResolver(labSchema) as any,
     defaultValues: {
       subscription_plan: 'STANDARD',
+      subscription_duration_months: 12,
+      max_users: 4,
+      max_reports: 500,
       initial_admin_first_name: 'Lab',
       initial_admin_last_name: 'Admin',
     },
@@ -129,6 +135,59 @@ export const AddLabModal: React.FC<AddLabModalProps> = ({ isOpen, onClose, onSuc
               <Input label="State *" placeholder="MH" error={errors.state?.message} {...register('state')} />
               <Input label="Postal Code *" placeholder="400001" error={errors.postal_code?.message} {...register('postal_code')} />
             </div>
+          </div>
+        </div>
+
+        {/* Subscription Plan & Quota Limits */}
+        <div className="pt-4 border-t border-slate-100">
+          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <CreditCard className="w-3.5 h-3.5 text-brand-600" /> Subscription Plan &amp; Quota Limits
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Subscription Plan *</label>
+              <select
+                className="w-full text-xs py-2 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer shadow-xs"
+                {...register('subscription_plan')}
+              >
+                <option value="STANDARD">STANDARD (1 Year Standard)</option>
+                <option value="ANNUAL">ANNUAL (Full Comprehensive Annual)</option>
+                <option value="ENTERPRISE">ENTERPRISE (Multi-branch / High Volume)</option>
+                <option value="STARTER">STARTER (Basic Clinic Pilot)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block mb-1">Subscription Duration *</label>
+              <select
+                className="w-full text-xs py-2 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer shadow-xs"
+                {...register('subscription_duration_months')}
+              >
+                <option value="12">12 Months (1 Year) [Recommended]</option>
+                <option value="24">24 Months (2 Years)</option>
+                <option value="6">6 Months</option>
+                <option value="3">3 Months</option>
+                <option value="1">1 Month (Trial / Evaluation)</option>
+              </select>
+            </div>
+
+            <Input
+              label="Staff User Limit (Default: 4) *"
+              type="number"
+              min={1}
+              helperText="Maximum allowed staff logins"
+              error={errors.max_users?.message}
+              {...register('max_users')}
+            />
+
+            <Input
+              label="PDF Reports Quota (Default: 500) *"
+              type="number"
+              min={1}
+              helperText="Maximum allowed sealed PDF reports"
+              error={errors.max_reports?.message}
+              {...register('max_reports')}
+            />
           </div>
         </div>
 

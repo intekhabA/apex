@@ -18,6 +18,7 @@ import { ContactManagementPage } from '@/features/superadmin/ContactManagementPa
 import { StaffManagementPage } from '@/features/settings/StaffManagementPage';
 import { LabProfilePage } from '@/features/settings/LabProfilePage';
 import { ReportSettingsPage } from '@/features/settings/ReportSettingsPage';
+import { SubscriptionPage } from '@/features/settings/SubscriptionPage';
 import { TestCatalogPage } from '@/features/tests/TestCatalogPage';
 import { PatientsPage } from '@/features/patients/PatientsPage';
 import { BookingsPage } from '@/features/bookings/BookingsPage';
@@ -203,6 +204,14 @@ export const App: React.FC = () => {
             />
 
             {/* Laboratory Settings & Staff Routes */}
+            <Route
+              path="/settings/subscription"
+              element={
+                <ProtectedRoute allowedRoles={['LAB_ADMIN', 'SUPER_ADMIN']}>
+                  <SubscriptionPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/settings/staff"
               element={

@@ -20,6 +20,8 @@ class LaboratoryBase(BaseModel):
     country: str = "India"
     logo_url: Optional[str] = None
     subscription_plan: str = "STANDARD"
+    max_users: int = 4
+    max_reports: int = 500
 
 
 class LaboratoryCreate(LaboratoryBase):
@@ -27,6 +29,8 @@ class LaboratoryCreate(LaboratoryBase):
     initial_admin_last_name: str = "Admin"
     initial_admin_email: EmailStr
     initial_admin_password: str = Field(..., min_length=8)
+    subscription_expires_at: Optional[datetime] = None
+    subscription_duration_months: Optional[int] = 12
 
 
 class LaboratoryUpdate(BaseModel):
@@ -44,6 +48,9 @@ class LaboratoryUpdate(BaseModel):
     logo_url: Optional[str] = None
     is_active: Optional[bool] = None
     subscription_plan: Optional[str] = None
+    subscription_expires_at: Optional[datetime] = None
+    max_users: Optional[int] = None
+    max_reports: Optional[int] = None
 
 
 class LaboratoryResponse(LaboratoryBase):
@@ -116,5 +123,26 @@ class LaboratoryStatusUpdate(BaseModel):
 class LaboratoryDetailResponse(LaboratoryResponse):
     settings: Optional[LaboratorySettingsResponse] = None
     staff_count: int = 0
+    report_count: int = 0
+    remaining_days: Optional[int] = None
+    is_subscription_expired: bool = False
+
+
+class LaboratorySubscriptionResponse(BaseModel):
+    lab_id: str
+    lab_name: str
+    lab_code: str
+    subscription_plan: str
+    subscription_expires_at: Optional[datetime] = None
+    remaining_days: Optional[int] = None
+    is_expired: bool = False
+    is_expiring_soon: bool = False  # <= 30 days
+    max_users: int = 4
+    used_users: int = 0
+    max_reports: int = 500
+    used_reports: int = 0
+    reports_near_limit: bool = False  # >= 85% used
+    is_reports_limit_reached: bool = False  # >= 100% used
+
 
 

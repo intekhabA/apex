@@ -196,29 +196,66 @@ export const LabsListPage: React.FC = () => {
                   <th className="py-3.5 px-6">Tenant Code</th>
                   <th className="py-3.5 px-6">Laboratory Name</th>
                   <th className="py-3.5 px-6">Location</th>
-                  <th className="py-3.5 px-6">Contact Email</th>
-                  <th className="py-3.5 px-6">Plan</th>
+                  <th className="py-3.5 px-6">Plan &amp; Limits</th>
+                  <th className="py-3.5 px-6">Subscription Expiry</th>
                   <th className="py-3.5 px-6">Status</th>
                   <th className="py-3.5 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {labs.map((lab) => (
-                  <tr key={lab.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-4 px-6 font-mono font-bold text-brand-700">{lab.code}</td>
-                    <td className="py-4 px-6 font-semibold text-slate-900">{lab.name}</td>
-                    <td className="py-4 px-6 text-slate-600">
-                      {lab.city}, {lab.state}
-                    </td>
-                    <td className="py-4 px-6 text-slate-600">{lab.email}</td>
-                    <td className="py-4 px-6">
-                      <Badge variant="brand">{lab.subscription_plan}</Badge>
-                    </td>
-                    <td className="py-4 px-6">
-                      <Badge variant={lab.is_active ? 'normal' : 'critical'} dot>
-                        {lab.is_active ? 'Active' : 'Suspended'}
-                      </Badge>
-                    </td>
+                {labs.map((lab) => {
+                  let expiryDisplay = 'Not Set';
+                  let isExpired = false;
+                  let daysLeft: number | null = null;
+                  if (lab.subscription_expires_at) {
+                    try {
+                      const d = new Date(lab.subscription_expires_at);
+                      expiryDisplay = d.toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      });
+                      const now = new Date();
+                      const diffDays = Math.ceil((d.getTime() - now.getTime()) / (1000 * 3600 * 24));
+                      daysLeft = diffDays;
+                      isExpired = diffDays < 0;
+                    } catch {
+                      expiryDisplay = lab.subscription_expires_at.slice(0, 10);
+                    }
+                  }
+
+                  return (
+                    <tr key={lab.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="py-4 px-6 font-mono font-bold text-brand-700">{lab.code}</td>
+                      <td className="py-4 px-6 font-semibold text-slate-900">{lab.name}</td>
+                      <td className="py-4 px-6 text-slate-600">
+                        {lab.city}, {lab.state}
+                      </td>
+                      <td className="py-4 px-6">
+                        <Badge variant="brand">{lab.subscription_plan}</Badge>
+                        <span className="text-[11px] text-slate-500 block mt-1">
+                          Max: {lab.max_users || 4} users • {lab.max_reports || 500} reps
+                        </span>
+                      </td>
+                      <td className="py-4 px-6">
+                        <span className="font-medium text-xs text-slate-800 block">{expiryDisplay}</span>
+                        {isExpired ? (
+                          <span className="text-[10px] font-bold text-rose-600 block mt-0.5">Expired</span>
+                        ) : daysLeft !== null ? (
+                          <span
+                            className={`text-[10px] font-semibold block mt-0.5 ${
+                              daysLeft <= 30 ? 'text-amber-600' : 'text-emerald-600'
+                            }`}
+                          >
+                            {daysLeft} days left
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="py-4 px-6">
+                        <Badge variant={lab.is_active ? 'normal' : 'critical'} dot>
+                          {lab.is_active ? 'Active' : 'Suspended'}
+                        </Badge>
+                      </td>
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
@@ -265,8 +302,9 @@ export const LabsListPage: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
-              </tbody>
+                );
+              })}
+            </tbody>
             </table>
           </div>
         )}

@@ -1,9 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Building2, MapPin, Users, Settings, CheckCircle2, XCircle, FileText, Upload, Trash2, Image as ImageIcon, Globe } from 'lucide-react';
+import {
+  Building2,
+  MapPin,
+  Users,
+  Settings,
+  CheckCircle2,
+  XCircle,
+  FileText,
+  Upload,
+  Trash2,
+  Image as ImageIcon,
+  Globe,
+  CreditCard,
+} from 'lucide-react';
 import { Modal, Badge, Button, LoadingSpinner, toast, confirmDialog } from '@/components/ui';
 import { adminApi } from '@/api/adminService';
-import { LaboratorySettingsUpdatePayload } from '@/types';
+import { LaboratorySettingsUpdatePayload, LaboratoryUpdatePayload } from '@/types';
 
 
 export interface LabDetailsModalProps {
@@ -26,6 +39,12 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
   const [isUploadingLetterhead, setIsUploadingLetterhead] = useState<boolean>(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState<boolean>(false);
 
+  // Subscription & Quota Limits state
+  const [subPlan, setSubPlan] = useState<string>('STANDARD');
+  const [expiryDate, setExpiryDate] = useState<string>('');
+  const [maxUsers, setMaxUsers] = useState<number>(4);
+  const [maxReports, setMaxReports] = useState<number>(500);
+
   const { data: lab, isLoading } = useQuery({
     queryKey: ['adminLabDetail', labId],
     queryFn: () => (labId ? adminApi.getLaboratory(labId) : null),
@@ -39,18 +58,49 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
   });
 
   useEffect(() => {
-    if (lab?.settings) {
-      setHeaderStatus(lab.settings.show_report_header_status ?? true);
-      setQrEnabled(lab.settings.enable_qr_verification ?? true);
-      setFooterCodeType(lab.settings.footer_code_type ?? 'BARCODE');
-      setQrSideText(lab.settings.show_qr_side_text ?? true);
-      setTopMarginMm(lab.settings.letterhead_top_margin_mm ?? 48);
-      setBottomMarginMm(lab.settings.letterhead_bottom_margin_mm ?? 28);
-      setSigBottomMarginMm(lab.settings.signature_bottom_margin_mm ?? 6);
-      setUseLetterheadBg(lab.settings.use_letterhead_background ?? true);
-      setTimezone(lab.settings.timezone || 'Asia/Kolkata');
+    if (lab) {
+      setSubPlan(lab.subscription_plan || 'STANDARD');
+      setMaxUsers(lab.max_users ?? 4);
+      setMaxReports(lab.max_reports ?? 500);
+      if (lab.subscription_expires_at) {
+        setExpiryDate(lab.subscription_expires_at.slice(0, 10));
+      } else {
+        setExpiryDate('');
+      }
     }
-  }, [lab?.settings]);
+  }, [lab]);
+
+  const updateLabMutation = useMutation({
+    mutationFn: (payload: LaboratoryUpdatePayload) =>
+      adminApi.updateLaboratory(labId!, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminLabDetail', labId] });
+      queryClient.invalidateQueries({ queryKey: ['adminLaboratories'] });
+      toast.success(`Subscription & limits for '${lab?.name}' updated successfully.`);
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to update laboratory.');
+    },
+  });
+
+  const handleSaveSubscription = () => {
+    if (!labId) return;
+    updateLabMutation.mutate({
+      subscription_plan: subPlan,
+      subscription_expires_at: expiryDate ? new Date(`${expiryDate}T23:59:59.000Z`).toISOString() : null,
+      max_users: Number(maxUsers),
+      max_reports: Number(maxReports),
+    });
+  };
+
+  const handleExtendDuration = (months: number) => {
+    const base = expiryDate ? new Date(expiryDate) : new Date();
+    // If expired, base from today
+    const now = new Date();
+    const effectiveBase = base < now ? now : base;
+    effectiveBase.setDate(effectiveBase.getDate() + Math.round(months * 30.5));
+    setExpiryDate(effectiveBase.toISOString().slice(0, 10));
+  };
 
   const updateSettingsMutation = useMutation({
     mutationFn: (payload: LaboratorySettingsUpdatePayload) =>
@@ -187,6 +237,147 @@ export const LabDetailsModal: React.FC<LabDetailsModalProps> = ({ labId, isOpen,
             <div className="flex items-center gap-2">
               <span className="text-slate-500 font-medium">Plan:</span>
               <Badge variant="brand">{lab.subscription_plan}</Badge>
+              {lab.is_subscription_expired ? (
+                <Badge variant="critical">Expired</Badge>
+              ) : lab.remaining_days !== null && lab.remaining_days !== undefined ? (
+                <Badge variant={lab.remaining_days <= 30 ? 'high' : 'normal'}>
+                  {lab.remaining_days}d left
+                </Badge>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Super Admin: Subscription & Resource Quota Controls */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <CreditCard className="w-3.5 h-3.5 text-brand-600" /> Subscription &amp; Quota Limits (Super Admin)
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Configure subscription tier, expiration timeline, allowed staff user logins, and max PDF report limits.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="primary"
+                isLoading={updateLabMutation.isPending}
+                onClick={handleSaveSubscription}
+                className="text-xs h-7 px-3"
+              >
+                Save Subscription Limits
+              </Button>
+            </div>
+
+            {/* Quick Metrics Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+              <div>
+                <span className="text-slate-400 block text-[10px] font-bold uppercase">Staff Headcount</span>
+                <strong className="text-slate-800 text-sm font-black">
+                  {staff?.length || 0} / {lab.max_users || 4}
+                </strong>
+                <span className="text-[10px] text-slate-500 block">Active seats</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] font-bold uppercase">PDF Reports</span>
+                <strong className="text-slate-800 text-sm font-black">
+                  {lab.report_count ?? 0} / {lab.max_reports || 500}
+                </strong>
+                <span className="text-[10px] text-slate-500 block">Finalized reports</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] font-bold uppercase">Validity Status</span>
+                <strong className={lab.is_subscription_expired ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold'}>
+                  {lab.is_subscription_expired ? 'Expired' : 'Active'}
+                </strong>
+                <span className="text-[10px] text-slate-500 block">{lab.remaining_days ?? 'N/A'} days left</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] font-bold uppercase">Expires On</span>
+                <strong className="text-slate-800 text-xs">
+                  {lab.subscription_expires_at ? lab.subscription_expires_at.slice(0, 10) : 'Not Set'}
+                </strong>
+                <span className="text-[10px] text-slate-500 block">UTC Standard</span>
+              </div>
+            </div>
+
+            {/* Editable Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Subscription Plan</label>
+                <input
+                  type="text"
+                  value={subPlan}
+                  onChange={(e) => setSubPlan(e.target.value.toUpperCase())}
+                  placeholder="e.g. ANNUAL"
+                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Max Staff Users</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={maxUsers}
+                  onChange={(e) => setMaxUsers(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Max PDF Reports</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={maxReports}
+                  onChange={(e) => setMaxReports(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">Expiration Date</label>
+                <input
+                  type="date"
+                  value={expiryDate}
+                  onChange={(e) => setExpiryDate(e.target.value)}
+                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Quick Extension Presets */}
+            <div className="flex items-center gap-2 pt-1 text-xs text-slate-500">
+              <span className="font-semibold text-[11px] text-slate-600">Quick Extend:</span>
+              <button
+                type="button"
+                onClick={() => handleExtendDuration(1)}
+                className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-medium border border-slate-200 transition-colors"
+              >
+                +1 Month
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExtendDuration(6)}
+                className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-medium border border-slate-200 transition-colors"
+              >
+                +6 Months
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExtendDuration(12)}
+                className="px-2 py-0.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded text-[11px] font-semibold border border-brand-200 transition-colors"
+              >
+                +1 Year (Annual)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExtendDuration(24)}
+                className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-medium border border-slate-200 transition-colors"
+              >
+                +2 Years
+              </button>
             </div>
           </div>
 

@@ -30,6 +30,8 @@ class Laboratory(Base, UUIDMixin, TimestampMixin):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
     subscription_plan = Column(String(50), default="STANDARD")
     subscription_expires_at = Column(DateTime(timezone=True), nullable=True)
+    max_users = Column(Integer, default=4, server_default='4', nullable=False)
+    max_reports = Column(Integer, default=500, server_default='500', nullable=False)
 
     # Relationships
     settings = relationship("LaboratorySettings", back_populates="laboratory", uselist=False, cascade="all, delete-orphan")

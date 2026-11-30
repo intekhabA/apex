@@ -17,6 +17,8 @@ export interface Laboratory {
   is_active: boolean;
   subscription_plan: string;
   subscription_expires_at?: string | null;
+  max_users?: number;
+  max_reports?: number;
   created_at: string;
   updated_at: string;
 }
@@ -52,6 +54,26 @@ export interface LaboratorySettings {
 export interface LaboratoryDetail extends Laboratory {
   settings?: LaboratorySettings | null;
   staff_count: number;
+  report_count?: number;
+  remaining_days?: number | null;
+  is_subscription_expired?: boolean;
+}
+
+export interface LaboratorySubscription {
+  lab_id: string;
+  lab_name: string;
+  lab_code: string;
+  subscription_plan: string;
+  subscription_expires_at?: string | null;
+  remaining_days?: number | null;
+  is_expired: boolean;
+  is_expiring_soon: boolean;
+  max_users: number;
+  used_users: number;
+  max_reports: number;
+  used_reports: number;
+  reports_near_limit: boolean;
+  is_reports_limit_reached: boolean;
 }
 
 export interface LaboratoryCreatePayload {
@@ -69,6 +91,10 @@ export interface LaboratoryCreatePayload {
   postal_code: string;
   country?: string;
   subscription_plan?: string;
+  subscription_expires_at?: string | null;
+  subscription_duration_months?: number;
+  max_users?: number;
+  max_reports?: number;
   initial_admin_first_name: string;
   initial_admin_last_name: string;
   initial_admin_email: string;
@@ -89,6 +115,9 @@ export interface LaboratoryUpdatePayload {
   postal_code?: string;
   logo_url?: string;
   subscription_plan?: string;
+  subscription_expires_at?: string | null;
+  max_users?: number;
+  max_reports?: number;
 }
 
 export interface LaboratorySettingsUpdatePayload {
