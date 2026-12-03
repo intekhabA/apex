@@ -1,35 +1,56 @@
 # TrustMyLab — Comprehensive Platform Documentation & Clinical Architecture
-> https://trustmylab.in
+> https://trustmylab.in/
 
 ## 1. Overview
-TrustMyLab is an enterprise-grade multi-tenant diagnostic laboratory information management system (LIMS) engineered for clinical pathology laboratories, imaging centers, and diagnostic franchises across India, GCC, and global markets.
+TrustMyLab (`https://trustmylab.in/`) is a cloud-native, multi-tenant Laboratory Information Management System (LIMS) engineered for clinical pathology laboratories, diagnostic imaging centers, hospital laboratories, and multi-branch diagnostic franchises across India, GCC, and international markets. Every laboratory tenant operates inside an isolated workspace with customizable letterheads, signatories, reference intervals, billing currencies, and staff permission matrices.
 
-## 2. Technical Architecture & Security Standards
-- **Data Isolation**: Strict multi-tenant row-level and ORM filtering guaranteeing zero cross-tenant leakage between competing diagnostic centers.
-- **Security Compliance**: HIPAA and ISO 15189 compliance standards. TLS 1.3 in-transit encryption and AES-256 rest encryption.
-- **Cryptographic Reports**: Every finalized PDF report includes an HMAC SHA-256 tamper-proof cryptographic digest and digital signature.
-- **Verification Portal**: Independent public verification endpoint (`/verify/:token`) allowing patients and healthcare providers to verify authenticity online.
+## 2. Technical Architecture & Security Compliance
+- **Multi-Tenant ORM Isolation**: Every database entity (`patients`, `bookings`, `samples`, `reports`, `invoices`, `expenses`, `doctor_commissions`, `audit_logs`) is tenant-scoped via `lab_id` and enforced by backend dependency guards (`verify_tenant_access`) to prevent cross-tenant leakage.
+- **Encryption & Transport Security**: Enforced TLS 1.3 in transit (HSTS preload-ready) and AES-256 encryption at rest with automated encrypted backups and 99.99% uptime architecture.
+- **Cryptographic HMAC SHA-256 PDF Reports**: Finalized diagnostic reports are marked immutable, signed with an HMAC SHA-256 digest over `(lab_id, report_id, patient_id, test_id, version, status)`, and stamped with a QR code pointing to `https://trustmylab.in/verify/:token`.
+- **ISO 15189 & HIPAA Alignment**: Immutable versioned report amendments (`Version 1`, `Version 2`), full actor/IP/timestamp audit logging, masked patient names on public QR verification, and granular 12-module Role-Based Access Control (RBAC).
 
-## 3. Pathology & Radiology Modules
-- **Phlebotomy Worklist**: Real-time sample collection tracking, barcode tracking, draw timestamps, and rejection handling.
-- **Results Entry & Auto-Calculation**: Automated reference flag evaluations for Complete Blood Count (CBC), Liver Function Tests (LFT), Kidney Function Tests (KFT), Urine Analysis, and specialized hormone panels.
-- **Medical Imaging & Templates**: Ultrasound (USG), X-Ray, CT, and MRI clinical reporting templates with predefined normal findings and organ-specific presets.
-- **Signatory Credentials**: Multi-signatory workflow allowing primary and secondary pathologists to attach verified digital signatures and medical council registration numbers.
+## 3. Clinical Pathology & Radiology Modules
+- **Phlebotomy & Barcode Accessioning**: Auto-accession specimen vials (EDTA Lavender, Serum Gold Gel, Fluoride, Clot Activator) with unique `#LAB-YYYY-XXXX` barcodes, draw timestamps, and sample tracking status.
+- **Automated Biological Reference Range Engine**: Real-time evaluation of numeric findings against age-in-days/years and gender-specific intervals across 350+ clinical tests including CBC (17 parameters), LFT, KFT, Lipid Profile, Thyroid (T3, T4, TSH), Diabetes (FBS/PPBS/HbA1c), and Urine Routine. Flags values automatically as `NORMAL`, `LOW`, `HIGH`, or `CRITICAL` (panic alert).
+- **Radiology & Ultrasound Reporting**: WYSIWYG narrative reporting templates for Ultrasound (USG Abdomen, Pelvis, Obstetric), X-Ray, ECG, CT, and MRI with radiologist digital signatures and high-resolution DICOM/image attachments.
+- **Report Customization**: Configurable A4 letterhead background PDF/image overlays, adjustable top/bottom/signature block margins in millimeters, barcode/QR footer modes, and pathologist/radiologist credential seals.
 
-## 4. Financial & Commercial Management
-- **Doctor Commissions**: Comprehensive tracking of referral incentives by percentage or flat amount per test, with settlement tracking and statement printing.
-- **Invoicing & Receipts**: Instant thermal 80mm/58mm POS receipt generation, GST tax invoice generation, and partial payment management.
-- **Daily Expense Log**: Petty cash and clinic expense management categorized by consumables, staff expenses, reagents, and maintenance.
+## 4. Commercial, Financial & Multi-Branch Workflows
+- **Multi-Branch Sample Routing**: Remote phlebotomy collection centers register bookings and draw barcoded samples tracked centrally at the hub processing facility.
+- **Referring Doctor Commission Engine**: Per-doctor and per-test percentage or fixed-amount referral commission calculation with itemized monthly payout statements and settlement logs.
+- **Billing & Daily Expense Ledgers**: Instant thermal 80mm/58mm POS receipts, GST tax invoices, due tracking, and daily petty cash/consumables expense accounting.
+- **Automated WhatsApp, SMS & Email Notifications**: Instant delivery of booking confirmations, sample collection alerts, and verified PDF report download links.
 
-## 5. Subscription Plans
-- **Starter Plan**: Designed for solo pathology clinics and collection centers (Up to 1,500 tests/month, standard reports, barcode tracking).
-- **Professional Plan**: Designed for growing diagnostic centers (Up to 5,000 tests/month, doctor commissions, WhatsApp dispatch, custom letterheads).
-- **Enterprise Plan**: Designed for diagnostic chains and hospital networks (Unlimited tests, multi-branch routing, custom SLA, dedicated support).
+## 5. Subscription Plans (INR)
+- **Starter Clinic (`₹1,999 / month` billed annually, `₹2,499 / month` monthly)**: Single clinic location, up to 500 samples/month, up to 4 staff accounts, pre-built CBC/LFT/KFT catalog, HMAC SHA-256 QR medical PDFs, patient portal, and basic GST receipts.
+- **Professional (`₹4,999 / month` billed annually, `₹5,999 / month` monthly)**: Up to 3 branches, up to 3,000 samples/month, up to 15 staff accounts, automated age/gender biological reference flagging, custom letterhead & pathologist digital signatures, WhatsApp/SMS dispatch, and referring doctor commission engine.
+- **Enterprise (`₹9,999 / month` billed annually, `₹11,999 / month` monthly)**: Unlimited monthly samples, unlimited branches and staff quotas, dedicated database isolation options, REST API & webhook integrations, radiology/DICOM image reporting, and 99.99% uptime SLA.
+- **Free Trial**: All plans start with a 14-day free trial with complimentary catalog migration assistance and no credit card required.
 
 ## 6. Frequently Asked Questions (FAQ)
 - **Q: How fast can our laboratory get started with TrustMyLab?**
-  A: You can launch your lab account in less than 5 minutes! Pre-configured test catalogs and built-in PDF report templates allow immediate patient booking.
-- **Q: Is patient health data secure?**
-  A: Yes. All data is isolated at the ORM layer, encrypted with TLS 1.3/AES-256, and reports feature cryptographic HMAC SHA-256 signatures.
-- **Q: Can we customize report templates with our lab logo and doctor signatures?**
-  A: Yes. Upload custom letterhead backgrounds, digital doctor signatures, and brand accent colors.
+  A: You can launch your complete lab workstation in under 5 minutes. Pre-configured test catalogs (CBC, LFT, KFT, Thyroid, Lipid, Urine Examination) and built-in PDF letterhead templates allow you to start registering patients and printing reports immediately.
+- **Q: Is patient health data secure and ISO 15189 / HIPAA compliant?**
+  A: Yes. TrustMyLab enforces strict multi-tenant isolation at the database/ORM layer. All data is encrypted in transit via TLS 1.3 and at rest with AES-256. Reports feature cryptographic HMAC SHA-256 signatures, making document tampering mathematically impossible.
+- **Q: Can we customize reports with our laboratory logo and digital signatures?**
+  A: Yes. You can upload custom header and footer letterhead PDFs or images, digital signatures for consulting pathologists and radiologists, brand accent colors, and custom biological reference ranges.
+- **Q: Does TrustMyLab support multi-branch collection center networks?**
+  A: Yes. Our platform supports centralized processing where blood and specimen samples are collected at peripheral phlebotomy centers and transferred to the central hub for automated analysis, doctor sign-off, and dispatch.
+- **Q: How does the automated referring doctor commission engine work?**
+  A: You configure percentage or fixed referral commission tiers per doctor or per test group. TrustMyLab automatically tracks referring physicians, aggregates test revenues, and generates itemized payout statements in one click.
+- **Q: What happens when our 14-day free trial concludes?**
+  A: You can seamlessly select Starter Clinic, Professional, or Enterprise subscription plans. All patient records, test catalogs, custom reference matrices, and financial invoices remain 100% intact.
+
+## 7. Official Canonical Links
+- Home: https://trustmylab.in/
+- Features: https://trustmylab.in/features
+- Solutions: https://trustmylab.in/solutions
+- Pricing: https://trustmylab.in/pricing
+- FAQ: https://trustmylab.in/faq
+- Security & Compliance: https://trustmylab.in/security
+- Contact & Demo: https://trustmylab.in/contact
+- QR Verification Registry: https://trustmylab.in/verify
+- Support Email: support@trustmylab.in
+- Helpline: +91 94150 05517
+- Headquarters: Cyber City, Block A, Gurugram, Haryana, India

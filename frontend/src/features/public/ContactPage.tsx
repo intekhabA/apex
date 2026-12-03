@@ -21,6 +21,7 @@ import { ContactQueryCreatePayload } from '@/types/contact';
 import { Button, Input, Card, toast } from '@/components/ui';
 import { Link } from 'react-router-dom';
 import { useSEO } from '@/hooks/useSEO';
+import { PUBLIC_ROUTES_SEO } from '@/data/seoConfig';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Please enter your full name'),
@@ -37,11 +38,7 @@ const contactSchema = z.object({
 type ContactFormData = z.infer<typeof contactSchema>;
 
 export const ContactPage: React.FC = () => {
-  useSEO({
-    title: 'Contact Clinical Sales & Support — TrustMyLab LIMS',
-    description: 'Schedule a tailored demo for your pathology or radiology center. Contact TrustMyLab sales and engineering support in Cyber City, Gurugram.',
-    canonical: 'https://trustmylab.in/contact',
-  });
+  useSEO(PUBLIC_ROUTES_SEO['/contact']);
 
   const [submitting, setSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<{
@@ -181,7 +178,7 @@ export const ContactPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 pb-20 relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: FORM CARD */}
-          <div className="lg:col-span-7 xl:col-span-8">
+          <div id="contact-form" className="lg:col-span-7 xl:col-span-8">
             <Card className="p-6 sm:p-8 bg-white border border-slate-200/90 shadow-xl rounded-2xl">
               {submittedData ? (
                 <div className="py-8 text-center space-y-5">

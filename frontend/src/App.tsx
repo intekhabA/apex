@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from '@/layouts/AppLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -9,8 +9,15 @@ import { ProfilePage } from '@/features/auth/ProfilePage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { UnauthorizedPage } from '@/features/auth/UnauthorizedPage';
 import { NotFoundPage } from '@/features/common/NotFoundPage';
-import { HomePage, ContactPage } from '@/features/public';
-// import { PricingPage } from '@/features/public'; // Commented for future use
+import {
+  HomePage,
+  FeaturesPage,
+  SolutionsPage,
+  PricingPage,
+  FaqPage,
+  SecurityPage,
+  ContactPage,
+} from '@/features/public';
 import { LabsListPage } from '@/features/superadmin/LabsListPage';
 import { ImagingTemplatesPage } from '@/features/superadmin/ImagingTemplatesPage';
 import { SEOManagementPage } from '@/features/superadmin/SEOManagementPage';
@@ -53,26 +60,28 @@ const queryClient = new QueryClient({
   },
 });
 
-export const App: React.FC = () => {
+export const AppRoutes: React.FC = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <ToastContainer />
-        <ConfirmDialog />
-        <Routes>
-          {/* Public Landing & Marketing Routes */}
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePage />} />
-            {/* Pricing route commented out for future use; redirected to contact */}
-            {/* <Route path="/pricing" element={<PricingPage />} /> */}
-            <Route path="/pricing" element={<Navigate to="/contact" replace />} />
-            <Route path="/contact" element={<ContactPage />} />
-          </Route>
+    <>
+      <ToastContainer />
+      <ConfirmDialog />
+      <Routes>
+        {/* Public Landing & Marketing Routes */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/solutions" element={<SolutionsPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/security" element={<SecurityPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        </Route>
 
-          {/* Public Auth & Verification Routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/unauthorized" element={<UnauthorizedPage />} />
-          <Route path="/verify/:token" element={<PublicVerificationPage />} />
+        {/* Public Auth & Verification Routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/verify" element={<PublicVerificationPage />} />
+        <Route path="/verify/:token" element={<PublicVerificationPage />} />
 
           {/* Authenticated Core Workstation Routes */}
           <Route
@@ -262,6 +271,15 @@ export const App: React.FC = () => {
           {/* Catch-all 404 */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+    </>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AppRoutes />
       </BrowserRouter>
     </QueryClientProvider>
   );

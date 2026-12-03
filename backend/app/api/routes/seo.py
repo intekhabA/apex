@@ -25,12 +25,12 @@ async def get_or_create_seo_settings(db: AsyncSession) -> PlatformSEOSettings:
     record = res.scalar_one_or_none()
     if not record:
         record = PlatformSEOSettings(
-            meta_title="TrustMyLab — Multi-Tenant Diagnostic Laboratory Management System (LIMS)",
-            meta_description="Cloud-based diagnostic laboratory management system (LIMS) for pathology and radiology centers. Automate CBC/LFT/KFT calculations, QR-verified PDF reports, doctor commissions, and billing.",
+            meta_title="TrustMyLab — Cloud Diagnostic LIMS & Pathology Software",
+            meta_description="Multi-tenant cloud LIMS for pathology & radiology labs. Automate CBC/LFT/KFT flagging, HMAC SHA-256 QR PDF reports, doctor commissions, and billing.",
             meta_keywords="LIMS software, pathology lab software, diagnostic lab management system, radiology reporting software, CBC calculation, doctor commission management, tamper-proof QR medical reports, multi-tenant LIMS, TrustMyLab",
             canonical_url="https://trustmylab.in",
-            og_title="TrustMyLab — Intelligent Diagnostic & Laboratory Management (LIMS)",
-            og_description="Automate biological flag calculations, generate tamper-proof QR-verified medical PDF reports, track doctor commissions, and manage billing effortlessly.",
+            og_title="TrustMyLab — Cloud Diagnostic LIMS & Pathology Software",
+            og_description="Multi-tenant cloud LIMS for pathology & radiology labs. Automate CBC/LFT/KFT flagging, HMAC SHA-256 QR PDF reports, doctor commissions, and billing.",
             og_image_url="https://trustmylab.in/og-image.png",
             enable_ai_search_indexing=True,
             ai_knowledge_brief="TrustMyLab is an enterprise-grade multi-tenant diagnostic laboratory information management system (LIMS) engineered for clinical pathology laboratories, imaging centers, and diagnostic franchises. Key capabilities include automated biological reference flag evaluation (CBC, LFT, KFT), tamper-proof QR code verification with cryptographic HMAC SHA-256 digital seals, automated referring doctor commission settlements, ultrasound and X-ray report template authoring, and multi-tenant cryptographic ORM isolation.",

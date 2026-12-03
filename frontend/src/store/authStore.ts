@@ -15,6 +15,12 @@ interface AuthState {
   setLoading: (loading: boolean) => void;
 }
 
+const noopStorage = {
+  getItem: (_name: string) => null,
+  setItem: (_name: string, _value: string) => {},
+  removeItem: (_name: string) => {},
+};
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -63,7 +69,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'diagnolab-auth-storage',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => (typeof window !== 'undefined' ? window.localStorage : noopStorage)),
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,

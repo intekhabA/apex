@@ -2,8 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileQuestion, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { useSEO } from '@/hooks/useSEO';
 
 export const NotFoundPage: React.FC = () => {
+  useSEO({
+    title: '404 Page Not Found — TrustMyLab',
+    noIndex: true,
+  });
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
       <div className="max-w-md w-full text-center bg-white p-8 rounded-2xl border border-slate-200 shadow-xl">

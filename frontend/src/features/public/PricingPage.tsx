@@ -10,13 +10,10 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
+import { PUBLIC_ROUTES_SEO } from '@/data/seoConfig';
 
 export const PricingPage: React.FC = () => {
-  useSEO({
-    title: 'Pricing & Transparent ROI Plans — TrustMyLab LIMS',
-    description: 'Explore affordable pricing plans for solo clinics, diagnostic centers, and hospital networks. Calculate your laboratory ROI and start a 14-day free trial.',
-    canonical: 'https://trustmylab.in/pricing',
-  });
+  useSEO(PUBLIC_ROUTES_SEO['/pricing']);
   const [isAnnual, setIsAnnual] = useState(true);
   const [estimatedSamples, setEstimatedSamples] = useState<number>(1200);
 
@@ -35,10 +32,10 @@ export const PricingPage: React.FC = () => {
       name: 'Starter Clinic',
       badge: 'Small Diagnostic Labs',
       description: 'Ideal for single-location clinics & entry-level diagnostic labs.',
-      monthlyPrice: 49,
-      annualPrice: 39,
+      monthlyPrice: 2499,
+      annualPrice: 1999,
       sampleLimit: 'Up to 500 samples/mo',
-      usersLimit: 'Up to 3 Staff Accounts',
+      usersLimit: 'Up to 4 Staff Accounts',
       locations: '1 Lab Location',
       popular: false,
       ctaText: 'Start 14-Day Free Trial',
@@ -64,8 +61,8 @@ export const PricingPage: React.FC = () => {
       name: 'Professional',
       badge: 'Most Popular for Growing Labs',
       description: 'Built for high-volume diagnostic centers needing automation & commission tracking.',
-      monthlyPrice: 149,
-      annualPrice: 119,
+      monthlyPrice: 5999,
+      annualPrice: 4999,
       sampleLimit: 'Up to 3,000 samples/mo',
       usersLimit: 'Up to 15 Staff Accounts',
       locations: 'Up to 3 Lab Locations',
@@ -92,8 +89,8 @@ export const PricingPage: React.FC = () => {
       name: 'Enterprise',
       badge: 'Hospital Networks & Reference Labs',
       description: 'Unlimited capacity for multi-city lab chains and hospital diagnostic centers.',
-      monthlyPrice: 399,
-      annualPrice: 319,
+      monthlyPrice: 11999,
+      annualPrice: 9999,
       sampleLimit: 'Unlimited Monthly Samples',
       usersLimit: 'Unlimited Staff Accounts',
       locations: 'Unlimited Lab Branches',
@@ -275,11 +272,11 @@ export const PricingPage: React.FC = () => {
                   {/* Price Block */}
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-black text-slate-900">${price}</span>
+                      <span className="text-4xl font-black text-slate-900">₹{price.toLocaleString('en-IN')}</span>
                       <span className="text-slate-500 text-sm font-medium">/ month</span>
                     </div>
                     <p className="text-xs text-slate-400 mt-1">
-                      {isAnnual ? `Billed annually ($${price * 12}/yr)` : 'Billed monthly'}
+                      {isAnnual ? `Billed annually (₹${(price * 12).toLocaleString('en-IN')}/yr)` : 'Billed monthly'}
                     </p>
 
                     <div className="mt-3 pt-3 border-t border-slate-200/60 flex flex-col gap-1 text-xs font-semibold text-slate-700">
@@ -316,7 +313,7 @@ export const PricingPage: React.FC = () => {
                 {/* Footer CTA */}
                 <div className="p-8 pt-0">
                   <Link
-                    to="/login"
+                    to="/contact"
                     className={`w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl font-bold text-sm transition-all shadow-md ${
                       plan.popular || isRecommendedBySlider
                         ? 'bg-brand-600 hover:bg-brand-700 text-white shadow-brand-600/25'
@@ -464,7 +461,7 @@ export const PricingPage: React.FC = () => {
           </p>
           <div className="flex justify-center">
             <Link
-              to="/login"
+              to="/contact"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-black text-base bg-brand-500 hover:bg-brand-600 text-white shadow-xl shadow-brand-500/30 transition-all hover:scale-105"
             >
               <span>Get Started Now</span>

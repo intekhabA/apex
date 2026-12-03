@@ -1,10 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const distDir = path.resolve(__dirname, '../dist');
+const distSsrDir = path.resolve(__dirname, '../dist-ssr');
 const indexHtmlPath = path.join(distDir, 'index.html');
 
 if (!fs.existsSync(indexHtmlPath)) {
@@ -12,102 +13,142 @@ if (!fs.existsSync(indexHtmlPath)) {
   process.exit(1);
 }
 
+const ssrEntryCandidates = [
+  path.join(distSsrDir, 'entry-server.js'),
+  path.join(distSsrDir, 'entry-server.mjs'),
+];
+const ssrEntryPath = ssrEntryCandidates.find((p) => fs.existsSync(p));
+if (!ssrEntryPath) {
+  console.error('[generate-routes] Error: dist-ssr/entry-server.js not found. Run vite build --ssr first.');
+  process.exit(1);
+}
+
+const { render } = await import(pathToFileURL(ssrEntryPath).href);
 const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 
-const routes = [
-  /*
-  {
-    path: 'pricing',
-    title: 'Pricing & Transparent ROI Plans — TrustMyLab LIMS',
-    description: 'Explore affordable pricing plans for solo clinics, diagnostic centers, and hospital networks. Calculate your laboratory ROI and start a 14-day free trial.',
-    canonical: 'https://trustmylab.in/pricing',
-    ogTitle: 'Pricing & Transparent ROI Plans — TrustMyLab LIMS',
-    ogDescription: 'Explore affordable pricing plans for solo clinics, diagnostic centers, and hospital networks. Calculate your laboratory ROI and start a 14-day free trial.',
-  },
-  */
-  {
-    path: 'contact',
-    title: 'Contact Clinical Sales & Support — TrustMyLab LIMS',
-    description: 'Schedule a tailored demo for your pathology or radiology center. Contact TrustMyLab sales and engineering support in Cyber City, Gurugram.',
-    canonical: 'https://trustmylab.in/contact',
-    ogTitle: 'Contact Clinical Sales & Support — TrustMyLab LIMS',
-    ogDescription: 'Schedule a tailored demo for your pathology or radiology center. Contact TrustMyLab sales and engineering support in Cyber City, Gurugram.',
-  },
+function escapeHtmlAttr(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeHtmlText(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+const routeUrls = [
+  '/',
+  '/features',
+  '/solutions',
+  '/pricing',
+  '/faq',
+  '/security',
+  '/contact',
+  '/verify',
+  '/verify/demo',
 ];
 
-for (const route of routes) {
+for (const urlPath of routeUrls) {
+  const { html: appHtml, meta, jsonLd } = render(urlPath);
   let customizedHtml = baseHtml;
 
   // Replace Title
   customizedHtml = customizedHtml.replace(
-    /<title>.*?<\/title>/i,
-    `<title>${route.title}</title>`
+    /<title>[\s\S]*?<\/title>/i,
+    `<title>${escapeHtmlText(meta.title)}</title>`
   );
   customizedHtml = customizedHtml.replace(
-    /<meta\s+name="title"\s+content=".*?"\s*\/?>/i,
-    `<meta name="title" content="${route.title}" />`
+    /<meta\s+name="title"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="title" content="${escapeHtmlAttr(meta.title)}" />`
   );
 
   // Replace Description
   customizedHtml = customizedHtml.replace(
-    /<meta\s+name="description"\s+content=".*?"\s*\/?>/i,
-    `<meta name="description" content="${route.description}" />`
+    /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*\/?>/i,
+    `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`
   );
+
+  // Replace Keywords
+  if (meta.keywords) {
+    customizedHtml = customizedHtml.replace(
+      /<meta\s+name="keywords"[\s\S]*?content="[^"]*"\s*\/?>/i,
+      `<meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}" />`
+    );
+  }
 
   // Replace Canonical Link
   customizedHtml = customizedHtml.replace(
-    /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/i,
-    `<link rel="canonical" href="${route.canonical}" />`
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+    `<link rel="canonical" href="${escapeHtmlAttr(meta.canonical)}" />`
   );
 
-  // Replace Open Graph URL & Titles
+  // Replace Open Graph URL, Title & Description
   customizedHtml = customizedHtml.replace(
-    /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/i,
-    `<meta property="og:url" content="${route.canonical}" />`
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:url" content="${escapeHtmlAttr(meta.canonical)}" />`
   );
-  if (route.ogTitle) {
-    customizedHtml = customizedHtml.replace(
-      /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i,
-      `<meta property="og:title" content="${route.ogTitle}" />`
-    );
-  }
-  if (route.ogDescription) {
-    customizedHtml = customizedHtml.replace(
-      /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i,
-      `<meta property="og:description" content="${route.ogDescription}" />`
-    );
-  }
-
-  // Replace Twitter URL & Titles
   customizedHtml = customizedHtml.replace(
-    /<meta\s+name="twitter:url"\s+content=".*?"\s*\/?>/i,
-    `<meta name="twitter:url" content="${route.canonical}" />`
+    /<meta\s+property="og:title"[\s\S]*?content="[^"]*"\s*\/?>/i,
+    `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`
   );
-  if (route.ogTitle) {
-    customizedHtml = customizedHtml.replace(
-      /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/i,
-      `<meta name="twitter:title" content="${route.ogTitle}" />`
-    );
-  }
-  if (route.ogDescription) {
-    customizedHtml = customizedHtml.replace(
-      /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/i,
-      `<meta name="twitter:description" content="${route.ogDescription}" />`
-    );
+  customizedHtml = customizedHtml.replace(
+    /<meta\s+property="og:description"[\s\S]*?content="[^"]*"\s*\/?>/i,
+    `<meta property="og:description" content="${escapeHtmlAttr(meta.description)}" />`
+  );
+
+  // Replace Twitter URL, Title & Description
+  customizedHtml = customizedHtml.replace(
+    /<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:url" content="${escapeHtmlAttr(meta.canonical)}" />`
+  );
+  customizedHtml = customizedHtml.replace(
+    /<meta\s+name="twitter:title"[\s\S]*?content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`
+  );
+  customizedHtml = customizedHtml.replace(
+    /<meta\s+name="twitter:description"[\s\S]*?content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`
+  );
+
+  // Replace JSON-LD script block
+  customizedHtml = customizedHtml.replace(
+    /<script\s+id="trustmylab-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    `<script id="trustmylab-jsonld" type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+  );
+
+  // Inject pre-rendered semantic React HTML into #root
+  customizedHtml = customizedHtml.replace(
+    /<div id="root"><\/div>/i,
+    `<div id="root" data-prerendered-path="${escapeHtmlAttr(urlPath)}">${appHtml}</div>`
+  );
+
+  if (urlPath === '/') {
+    fs.writeFileSync(indexHtmlPath, customizedHtml, 'utf8');
+    console.log('[generate-routes] Pre-rendered canonical static root: / (dist/index.html)');
+    continue;
   }
 
-  // 1. Write file as dist/<route>.html (for direct $uri.html matching)
-  const routeHtmlFile = path.join(distDir, `${route.path}.html`);
+  const relPath = urlPath.replace(/^\/+/, '');
+
+  // 1. Write file as dist/<route>.html (for Nginx $uri.html matching)
+  const routeHtmlFile = path.join(distDir, `${relPath}.html`);
+  fs.mkdirSync(path.dirname(routeHtmlFile), { recursive: true });
   fs.writeFileSync(routeHtmlFile, customizedHtml, 'utf8');
 
-  // 2. Write file as dist/<route>/index.html (for directory $uri/ matching)
-  const routeDir = path.join(distDir, route.path);
-  if (!fs.existsSync(routeDir)) {
-    fs.mkdirSync(routeDir, { recursive: true });
-  }
+  // 2. Write file as dist/<route>/index.html (for Nginx $uri/ matching)
+  const routeDir = path.join(distDir, relPath);
+  fs.mkdirSync(routeDir, { recursive: true });
   fs.writeFileSync(path.join(routeDir, 'index.html'), customizedHtml, 'utf8');
 
-  console.log(`[generate-routes] Pre-rendered canonical static route for: /${route.path}`);
+  console.log(`[generate-routes] Pre-rendered canonical static route for: ${urlPath}`);
 }
 
-console.log('[generate-routes] Successfully generated SEO-ready route shells.');
+// Clean temporary SSR bundle output
+fs.rmSync(distSsrDir, { recursive: true, force: true });
+
+console.log('[generate-routes] Successfully generated SSR pre-rendered SEO-ready route shells.');

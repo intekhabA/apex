@@ -10,6 +10,12 @@ interface UIState {
   setSidebarOpenMobile: (open: boolean) => void;
 }
 
+const noopStorage = {
+  getItem: (_name: string) => null,
+  setItem: (_name: string, _value: string) => {},
+  removeItem: (_name: string) => {},
+};
+
 export const useUIStore = create<UIState>()(
   persist(
     (set) => ({
@@ -30,7 +36,7 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'diagnolab_ui_settings',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => (typeof window !== 'undefined' ? window.localStorage : noopStorage)),
       partialize: (state) => ({ isSidebarCollapsed: state.isSidebarCollapsed }),
     }
   )

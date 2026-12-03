@@ -22,6 +22,7 @@ import {
   HeartPulse
 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
+import { HOME_FAQS, PUBLIC_ROUTES_SEO } from '@/data/seoConfig';
 import { DnaBackground3D } from '@/components/common/DnaBackground3D';
 
 interface SimulatorParam {
@@ -34,7 +35,7 @@ interface SimulatorParam {
 }
 
 export const HomePage: React.FC = () => {
-  useSEO();
+  useSEO(PUBLIC_ROUTES_SEO['/']);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeWorkstationTab, setActiveWorkstationTab] = useState<'worklist' | 'flags' | 'qr_seal' | 'commissions'>('worklist');
   const [activeSimulator, setActiveSimulator] = useState<'cbc' | 'lipid' | 'lft' | 'thyroid'>('cbc');
@@ -81,32 +82,7 @@ export const HomePage: React.FC = () => {
     },
   };
 
-  const faqs = [
-    {
-      q: 'How fast can our laboratory get started with TrustMyLab?',
-      a: 'You can launch your complete lab workstation in under 5 minutes. Our pre-configured clinical test catalogs (CBC, LFT, KFT, Thyroid, Lipid, Urine Examination) and built-in PDF letterhead templates allow you to start registering patients and printing reports immediately.',
-    },
-    {
-      q: 'Is patient health data secure and ISO 15189 / HIPAA compliant?',
-      a: 'Yes. TrustMyLab enforces strict multi-tenant isolation at the database layer. All data is encrypted in transit via TLS 1.3 and at rest with AES-256. Reports feature cryptographic HMAC SHA-256 signatures, making document tampering mathematically impossible.',
-    },
-    {
-      q: 'Can we customize reports with our laboratory logo and digital signatures?',
-      a: 'Yes. You can upload custom header and footer letterhead graphics, digital signatures for consulting pathologists and radiologists, custom color palettes, and specific biological reference ranges.',
-    },
-    {
-      q: 'Does TrustMyLab support multi-branch collection center networks?',
-      a: 'Yes. Our platform supports centralized processing where blood and specimen samples are collected at peripheral phlebotomy centers and transferred to the central hub for automated analysis and approval.',
-    },
-    {
-      q: 'How does the automated referring doctor commission engine work?',
-      a: 'You can configure percentage or fixed referral commission tiers per doctor or per test group. The system automatically tracks referring physicians, aggregates test revenues, and generates itemized payout statements with one click.',
-    },
-    {
-      q: 'What happens when our 14-day free trial concludes?',
-      a: 'You can choose between our Starter, Professional, or Enterprise subscription plans. All your patient records, test catalogs, custom reference matrices, and invoice records remain 100% safe and intact.',
-    },
-  ];
+  const faqs = HOME_FAQS;
 
   return (
     <div className="space-y-24 lg:space-y-36 pb-28 font-sans selection:bg-brand-500 selection:text-white">
@@ -154,21 +130,11 @@ export const HomePage: React.FC = () => {
                 <ArrowRight className="w-5 h-5" />
               </Link>
 
-              {/* Pricing link commented out for future use */}
-              {/*
               <Link
                 to="/pricing"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white/10 hover:bg-white/15 border border-white/20 text-white backdrop-blur-md transition-all active:scale-[0.98]"
               >
-                <span>Explore Transparent Pricing</span>
-                <ChevronRight className="w-5 h-5 text-slate-400" />
-              </Link>
-              */}
-              <Link
-                to="/contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white/10 hover:bg-white/15 border border-white/20 text-white backdrop-blur-md transition-all active:scale-[0.98]"
-              >
-                <span>Schedule Clinical Walkthrough</span>
+                <span>Explore Plans &amp; Pricing</span>
                 <ChevronRight className="w-5 h-5 text-slate-400" />
               </Link>
             </div>
@@ -487,7 +453,7 @@ export const HomePage: React.FC = () => {
       {/* =========================================================================
           SECTION 2: INTERACTIVE CLINICAL TEST SIMULATOR (FEATURE HIGHLIGHT)
           ========================================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-brand-600 font-bold text-xs uppercase tracking-widest bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200/60">
             Automated Clinical Intelligence
@@ -949,6 +915,48 @@ export const HomePage: React.FC = () => {
             </ul>
           </div>
         </div>
+
+        {/* Structured Clinical Capability Comparison Table (AI & Search Extractable) */}
+        <div className="max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-900 text-white">
+                  <th className="py-3.5 px-5 font-bold">LIMS Capability</th>
+                  <th className="py-3.5 px-5 font-bold">Legacy Desktop Software</th>
+                  <th className="py-3.5 px-5 font-bold text-brand-300">TrustMyLab Cloud LIMS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                <tr>
+                  <td className="py-3.5 px-5 font-semibold text-slate-900">Architecture &amp; Multi-Tenancy</td>
+                  <td className="py-3.5 px-5 text-slate-500">Single-PC local installation</td>
+                  <td className="py-3.5 px-5 text-slate-800 font-medium">Multi-tenant ORM isolation with per-lab branding</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-semibold text-slate-900">Reference Ranges &amp; Panic Alerts</td>
+                  <td className="py-3.5 px-5 text-slate-500">Manual age/sex lookup tables</td>
+                  <td className="py-3.5 px-5 text-slate-800 font-medium">Automated age/gender biological matrices &amp; critical panic alerts</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-semibold text-slate-900">Phlebotomy Barcode Accessioning</td>
+                  <td className="py-3.5 px-5 text-slate-500">Handwritten vial numbering</td>
+                  <td className="py-3.5 px-5 text-slate-800 font-medium">Auto-generated tube barcodes &amp; multi-branch sample routing</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-semibold text-slate-900">Report Authenticity &amp; Delivery</td>
+                  <td className="py-3.5 px-5 text-slate-500">Unsecured static PDFs &amp; manual emails</td>
+                  <td className="py-3.5 px-5 text-slate-800 font-medium">HMAC SHA-256 tamper-proof QR PDFs &amp; automated WhatsApp delivery</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-semibold text-slate-900">Compliance &amp; Audit Standards</td>
+                  <td className="py-3.5 px-5 text-slate-500">Unlogged file overrides</td>
+                  <td className="py-3.5 px-5 text-slate-800 font-medium">ISO 15189 &amp; HIPAA aligned with TLS 1.3, AES-256 &amp; audit logs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       {/* =========================================================================
@@ -972,22 +980,18 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-              {/* Pricing comparison CTA commented out for future use */}
-              {/*
               <Link
                 to="/pricing"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>Compare All Features & Pricing</span>
+                <span>Compare Plans &amp; Pricing</span>
                 <ArrowRight className="w-5 h-5 text-brand-600" />
               </Link>
-              */}
               <Link
                 to="/contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-all active:scale-[0.98]"
               >
-                <span>Schedule a Comprehensive Platform Demo</span>
-                <ArrowRight className="w-5 h-5 text-brand-600" />
+                <span>Schedule Demo</span>
               </Link>
             </div>
           </div>
@@ -1098,13 +1102,25 @@ export const HomePage: React.FC = () => {
                 />
               </button>
 
-              {openFaq === index && (
-                <div className="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 text-pretty">
-                  {faq.a}
-                </div>
-              )}
+              <div
+                className={`px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 text-pretty ${
+                  openFaq === index ? 'block' : 'hidden'
+                }`}
+              >
+                {faq.a}
+              </div>
             </div>
           ))}
+        </div>
+
+        <div className="text-center pt-2">
+          <Link
+            to="/faq"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors"
+          >
+            <span>Browse Full Knowledge Base &amp; Technical FAQ</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
 
@@ -1120,28 +1136,18 @@ export const HomePage: React.FC = () => {
             Join hundreds of diagnostic centers delivering verified, tamper-proof medical reports. Start your 14-day free trial today.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
-            {/* Pricing link commented out for future use */}
-            {/*
             <Link
               to="/pricing"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
-              <span>View Plans & Pricing</span>
+              <span>View Plans &amp; Pricing</span>
               <ArrowRight className="w-5 h-5 text-brand-600" />
             </Link>
-            */}
             <Link
               to="/contact"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <span>Request Laboratory Onboarding</span>
-              <ArrowRight className="w-5 h-5 text-brand-600" />
-            </Link>
-            <Link
-              to="/login"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-brand-800/80 hover:bg-brand-800 border border-white/20 text-white transition-all active:scale-[0.98]"
             >
-              <span>Login to Workstation</span>
+              <span>Request Laboratory Onboarding</span>
             </Link>
           </div>
         </div>

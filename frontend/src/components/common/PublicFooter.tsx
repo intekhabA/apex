@@ -21,45 +21,48 @@ export const PublicFooter: React.FC = () => {
               TrustMyLab is a cloud-native, multi-tenant LIMS platform built for modern diagnostic centers, hospital networks, and pathology laboratories.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-teal-300 border border-slate-700">
+              <Link
+                to="/security"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-teal-300 border border-slate-700 hover:border-teal-500 transition-colors"
+              >
                 <ShieldCheck className="w-3.5 h-3.5" /> HIPAA Compliant
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-brand-300 border border-slate-700">
+              </Link>
+              <Link
+                to="/verify"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-brand-300 border border-slate-700 hover:border-brand-500 transition-colors"
+              >
                 <Lock className="w-3.5 h-3.5" /> HMAC SHA-256 QR
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-amber-300 border border-slate-700">
+              </Link>
+              <Link
+                to="/security"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-amber-300 border border-slate-700 hover:border-amber-500 transition-colors"
+              >
                 <CheckCircle2 className="w-3.5 h-3.5" /> ISO 15189 Ready
-              </span>
+              </Link>
             </div>
           </div>
 
           {/* Column 2: Product */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider">Product & Core</h4>
+            <h4 className="text-sm font-bold text-white uppercase tracking-wider">Product &amp; Core</h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">Overview</Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-white transition-colors">Contact & Support</Link>
-              </li>
-              {/* Pricing & Plans commented out for future use */}
-              {/*
-              <li>
-                <Link to="/pricing" className="hover:text-white transition-colors font-medium text-brand-400">Pricing & Plans</Link>
-              </li>
-              */}
-              <li>
-                <a href="/#features" className="hover:text-white transition-colors">Sample Tracking</a>
+                <Link to="/features" className="hover:text-white transition-colors">Features &amp; Modules</Link>
               </li>
               <li>
-                <a href="/#features" className="hover:text-white transition-colors">Report Engine (PDF)</a>
+                <Link to="/pricing" className="hover:text-white transition-colors font-medium text-brand-400">Pricing &amp; Plans</Link>
               </li>
               <li>
-                <a href="/#features" className="hover:text-white transition-colors">Patient Portal</a>
+                <Link to="/contact" className="hover:text-white transition-colors">Contact &amp; Support</Link>
               </li>
               <li>
-                <a href="/#features" className="hover:text-white transition-colors">Doctor Commission Engine</a>
+                <Link to="/features" className="hover:text-white transition-colors">Sample Barcode Tracking</Link>
+              </li>
+              <li>
+                <Link to="/features" className="hover:text-white transition-colors">Doctor Commission Engine</Link>
               </li>
             </ul>
           </div>
@@ -69,19 +72,19 @@ export const PublicFooter: React.FC = () => {
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Solutions</h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <a href="/#solutions" className="hover:text-white transition-colors">Pathology Centers</a>
+                <Link to="/solutions" className="hover:text-white transition-colors">Pathology Centers</Link>
               </li>
               <li>
-                <a href="/#solutions" className="hover:text-white transition-colors">Radiology & Imaging</a>
+                <Link to="/solutions" className="hover:text-white transition-colors">Radiology &amp; Imaging</Link>
               </li>
               <li>
-                <a href="/#solutions" className="hover:text-white transition-colors">Hospital Networks</a>
+                <Link to="/solutions" className="hover:text-white transition-colors">Hospital Networks</Link>
               </li>
               <li>
-                <a href="/#solutions" className="hover:text-white transition-colors">Multi-Branch Chains</a>
+                <Link to="/solutions" className="hover:text-white transition-colors">Multi-Branch Chains</Link>
               </li>
               <li>
-                <a href="/#solutions" className="hover:text-white transition-colors">Reference Laboratories</a>
+                <Link to="/solutions" className="hover:text-white transition-colors">Reference Laboratories</Link>
               </li>
             </ul>
           </div>
@@ -91,24 +94,21 @@ export const PublicFooter: React.FC = () => {
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Resources</h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link to="/verify/demo" className="hover:text-white transition-colors">QR Verification Portal</Link>
+                <Link to="/verify" className="hover:text-white transition-colors">QR Verification Portal</Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-white transition-colors">Knowledge Base &amp; FAQ</Link>
+              </li>
+              <li>
+                <Link to="/security" className="hover:text-white transition-colors">Security &amp; Compliance</Link>
+              </li>
+              <li>
+                <Link to="/security#api" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-slate-500" /> API Specification
+                </Link>
               </li>
               <li>
                 <Link to="/login" className="hover:text-white transition-colors">Workstation Login</Link>
-              </li>
-              <li>
-                <a href="/#faq" className="hover:text-white transition-colors">Knowledge Base & FAQ</a>
-              </li>
-              <li>
-                <span className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-slate-500" /> API Specification
-                </span>
-              </li>
-              <li>
-                <span className="hover:text-white cursor-pointer transition-colors flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  System Status: 99.99%
-                </span>
               </li>
             </ul>
           </div>
@@ -117,13 +117,13 @@ export const PublicFooter: React.FC = () => {
         {/* Bottom copyright & disclosures */}
         <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4">
           <div className="flex items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} TrustMyLab Technologies Inc. All rights reserved.</span>
+            <span>&copy; 2026 TrustMyLab Technologies Inc. All rights reserved.</span>
           </div>
-          <div className="flex items-center gap-6">
-            <span className="hover:text-slate-400 transition-colors cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-slate-400 transition-colors cursor-pointer">Terms of Service</span>
-            <span className="hover:text-slate-400 transition-colors cursor-pointer">Security Whitepaper</span>
-            <span className="hover:text-slate-400 transition-colors cursor-pointer">HIPAA Compliance</span>
+          <div className="flex flex-wrap items-center gap-6">
+            <Link to="/security#privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
+            <Link to="/security#terms" className="hover:text-slate-300 transition-colors">Terms of Service</Link>
+            <Link to="/security" className="hover:text-slate-300 transition-colors">Security Whitepaper</Link>
+            <Link to="/security" className="hover:text-slate-300 transition-colors">HIPAA &amp; ISO 15189</Link>
           </div>
         </div>
       </div>

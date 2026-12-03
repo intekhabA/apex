@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { seoApi } from '@/api/seoService';
+import { buildJsonLdForRoute, PUBLIC_ROUTES_SEO, SITE_URL } from '@/data/seoConfig';
 
 export interface SEOProps {
   title?: string;
@@ -11,6 +12,7 @@ export interface SEOProps {
   ogDescription?: string;
   ogImage?: string;
   noIndex?: boolean;
+  jsonLd?: Record<string, unknown>;
 }
 
 export function useSEO(props?: SEOProps) {
@@ -18,10 +20,15 @@ export function useSEO(props?: SEOProps) {
     queryKey: ['publicSEO'],
     queryFn: seoApi.getPublicSEO,
     staleTime: 10 * 60 * 1000,
+    enabled: typeof window !== 'undefined',
   });
 
   useEffect(() => {
-    // Helper to set or create meta tag
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+    const currentPath = window.location.pathname === '/' ? '/' : window.location.pathname.replace(/\/+$/, '');
+    const routeDefault = PUBLIC_ROUTES_SEO[currentPath];
+
     const setMetaTag = (attribute: string, value: string, content: string) => {
       let element = document.querySelector(`meta[${attribute}="${value}"]`);
       if (!element) {
@@ -35,47 +42,42 @@ export function useSEO(props?: SEOProps) {
     // 1. Robots Indexing Directives
     if (props?.noIndex) {
       setMetaTag('name', 'robots', 'noindex, nofollow');
+      setMetaTag('name', 'googlebot', 'noindex, nofollow');
+      setMetaTag('name', 'bingbot', 'noindex, nofollow');
     } else {
       setMetaTag('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+      setMetaTag('name', 'googlebot', 'index, follow, max-snippet:-1, max-image-preview:large');
+      setMetaTag('name', 'bingbot', 'index, follow');
     }
 
     // 2. Page Title
     const activeTitle =
       props?.title ||
+      routeDefault?.title ||
       publicSEO?.meta_title ||
-      'TrustMyLab — Multi-Tenant Diagnostic Laboratory Management System (LIMS)';
+      PUBLIC_ROUTES_SEO['/'].title;
     document.title = activeTitle;
 
     // 3. Meta Description
     const activeDesc =
       props?.description ||
+      routeDefault?.description ||
       publicSEO?.meta_description ||
-      'Cloud-based diagnostic laboratory management system (LIMS) for pathology and radiology centers. Automate CBC/LFT/KFT calculations, QR-verified PDF reports, doctor commissions, and billing.';
+      PUBLIC_ROUTES_SEO['/'].description;
     setMetaTag('name', 'description', activeDesc);
     setMetaTag('name', 'title', activeTitle);
 
     // 4. Meta Keywords
-    const activeKeywords = props?.keywords || publicSEO?.meta_keywords;
+    const activeKeywords = props?.keywords || routeDefault?.keywords || publicSEO?.meta_keywords;
     if (activeKeywords) {
       setMetaTag('name', 'keywords', activeKeywords);
     }
 
-    // 5. Open Graph Tags
-    setMetaTag('property', 'og:title', props?.ogTitle || activeTitle);
-    setMetaTag('property', 'og:description', props?.ogDescription || activeDesc);
-    if (props?.ogImage || publicSEO?.og_image_url) {
-      setMetaTag('property', 'og:image', props?.ogImage || publicSEO?.og_image_url || '');
-    }
-
-    // 6. Twitter Tags
-    setMetaTag('name', 'twitter:title', props?.ogTitle || activeTitle);
-    setMetaTag('name', 'twitter:description', props?.ogDescription || activeDesc);
-    if (props?.ogImage || publicSEO?.og_image_url) {
-      setMetaTag('name', 'twitter:image', props?.ogImage || publicSEO?.og_image_url || '');
-    }
-
-    // 7. Canonical URL
-    const canonicalHref = props?.canonical || (publicSEO?.canonical_url ? `${publicSEO.canonical_url}${window.location.pathname}` : window.location.href);
+    // 5. Canonical URL (strictly standardized to non-www https://trustmylab.in)
+    const canonicalHref =
+      props?.canonical ||
+      routeDefault?.canonical ||
+      `${SITE_URL}${currentPath === '/' ? '/' : currentPath}`;
     let canonicalTag = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalTag) {
       canonicalTag = document.createElement('link');
@@ -84,7 +86,32 @@ export function useSEO(props?: SEOProps) {
     }
     canonicalTag.setAttribute('href', canonicalHref);
 
-    // 8. Site Verification if configured
+    // 6. Open Graph Tags
+    setMetaTag('property', 'og:url', canonicalHref);
+    setMetaTag('property', 'og:title', props?.ogTitle || activeTitle);
+    setMetaTag('property', 'og:description', props?.ogDescription || activeDesc);
+    setMetaTag('property', 'og:image', props?.ogImage || publicSEO?.og_image_url || `${SITE_URL}/og-image.png`);
+
+    // 7. Twitter Cards
+    setMetaTag('name', 'twitter:url', canonicalHref);
+    setMetaTag('name', 'twitter:title', props?.ogTitle || activeTitle);
+    setMetaTag('name', 'twitter:description', props?.ogDescription || activeDesc);
+    setMetaTag('name', 'twitter:image', props?.ogImage || publicSEO?.og_image_url || `${SITE_URL}/og-image.png`);
+
+    // 8. Structured Data (JSON-LD)
+    if (!props?.noIndex) {
+      const schemaPayload = props?.jsonLd || buildJsonLdForRoute(currentPath);
+      let jsonLdScript = document.getElementById('trustmylab-jsonld') as HTMLScriptElement | null;
+      if (!jsonLdScript) {
+        jsonLdScript = document.createElement('script');
+        jsonLdScript.id = 'trustmylab-jsonld';
+        jsonLdScript.type = 'application/ld+json';
+        document.head.appendChild(jsonLdScript);
+      }
+      jsonLdScript.textContent = JSON.stringify(schemaPayload);
+    }
+
+    // 9. Site Verification if configured
     if (publicSEO?.google_site_verification) {
       setMetaTag('name', 'google-site-verification', publicSEO.google_site_verification);
     }

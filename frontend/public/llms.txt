@@ -1,26 +1,33 @@
-# TrustMyLab — Multi-Tenant Diagnostic Laboratory Management System (LIMS)
-> https://trustmylab.in
+# TrustMyLab — Cloud Multi-Tenant Diagnostic LIMS
 
-TrustMyLab is a modern cloud-native, multi-tenant Laboratory Information Management System (LIMS) built for clinical pathology laboratories, imaging & radiology centers, and diagnostic hospital networks.
+> TrustMyLab (`https://trustmylab.in/`) is a cloud-native, multi-tenant Laboratory Information Management System (LIMS) engineered for clinical pathology laboratories, diagnostic imaging centers, hospital laboratory departments, and multi-branch diagnostic chains.
 
-## Core Capabilities
-- **Automated Biological Reference Calculation**: Dynamic flagging of normal, high, low, and critical values based on patient age, gender, and clinical panel rules (CBC, LFT, KFT, Lipid, Thyroid).
-- **Tamper-Proof QR Medical Reports**: High-precision PDF generation with cryptographic HMAC SHA-256 digital verification seals and instant online patient QR verification.
-- **Referring Doctor Commission Settlement**: Automated calculation of referring doctor percentages/fixed payouts, printable billing statements, and payment reconciliation.
-- **Multi-Tenant Cryptographic Isolation**: Strict tenant isolation at the ORM layer ensuring 100% data privacy between pathology laboratories.
-- **Ultrasound & X-Ray Template Authoring**: WYSIWYG clinical template engine for ultrasound (USG), radiological impressions, and standardized pathology findings.
-- **Automated Communication**: Instant WhatsApp, SMS, and email notifications for booking confirmation, sample collection, and report readiness.
+## Summary
+TrustMyLab unifies patient intake, phlebotomy barcode accessioning, automated biological reference range evaluation (age/gender matrices and critical panic alerts), radiology/ultrasound template reporting, cryptographic HMAC SHA-256 QR medical PDF sealing, referring doctor commission accounting, thermal receipt/GST billing, and automated WhatsApp/SMS/Email report delivery in a single cloud platform.
 
-## User Roles & RBAC Matrix
-- **Super Admin**: Platform-wide tenant onboarding, laboratory suspension, global test catalog, and platform SEO/system settings.
-- **Lab Admin**: Laboratory workstation management, staff roster provisioning, letterhead branding, and doctor commission rates.
-- **Pathologist / Radiologist**: Workstation verification, test result validation, biological interpretation, and digital report signing.
-- **Lab Assistant / Phlebotomist**: Patient intake, sample draw tracking, barcode assignment, and worklist management.
-- **Receptionist**: Patient booking, instant thermal receipt printing, payment collection, and report delivery.
-- **Patient**: Self-service portal to view appointment history, download finalized PDF reports, and verify digital credentials.
+## Core Modules & Clinical Workflows
+- **Barcode Accessioning & Phlebotomy Worklist**: Order registration, vacutainer tube assignment (EDTA, Serum SST, Fluoride, Clot Activator), thermal specimen barcode labels, draw timestamps, and inter-branch transfer audit logs.
+- **Automated Biological Reference Matrices & Panic Alerts**: Age- and gender-specific clinical reference intervals across 350+ test panels (Complete Blood Count [CBC], Liver Function Test [LFT], Kidney Function Test [KFT], Lipid Profile, Thyroid T3/T4/TSH, Urine Examination) with instant Low, High, and Critical Panic value flags.
+- **HMAC SHA-256 Tamper-Proof QR Medical PDF Reports**: Sub-second (< 1.2s) ReportLab vector PDF output featuring custom letterhead margins, pathologist/radiologist digital signatures, and cryptographic HMAC SHA-256 verification seals checked publicly at `https://trustmylab.in/verify`.
+- **Radiology & Ultrasound Template Authoring**: Structured reporting templates for USG Abdomen & Pelvis, X-Ray, ECG, CT, and MRI with predefined organ presets and image attachments.
+- **Multi-Branch Sample Routing**: Peripheral collection centers route samples to centralized reference hubs with role-scoped staff logins and consolidated billing.
+- **Referring Doctor Commission Accounting**: Automated percentage or flat-rate physician referral rules, monthly settlement ledgers, and one-click printable payout statements.
+- **Automated Patient Dispatch & Self-Service Portal**: WhatsApp, SMS, and Email notifications plus historical biomarker trend tracking for patients.
+- **Multi-Tenant ORM Isolation & Compliance**: Strict tenant isolation at the database/ORM layer, TLS 1.3 in transit, AES-256 encryption at rest, immutable audit logs, and ISO 15189 / HIPAA alignment.
 
-## Official Links & Resources
-- Homepage: https://trustmylab.in
-- Pricing & Plans: https://trustmylab.in/pricing
-- Workstation Sign In: https://trustmylab.in/login
-- Technical Documentation & Deep Context: https://trustmylab.in/llms-full.txt
+## Target Users
+- **Independent Pathology Laboratories**: Solo and mid-sized diagnostic labs replacing manual desktop spreadsheets.
+- **Diagnostic & Radiology Centers**: Combined pathology + ultrasound/X-ray imaging clinics.
+- **Hospital Networks**: Inpatient and outpatient clinical diagnostic departments requiring RBAC and audit trails.
+- **Multi-Branch Diagnostic Chains**: Hub-and-spoke reference laboratories managing remote phlebotomy collection centers.
+
+## Key Canonical Pages
+- [Home & Interactive Simulator](https://trustmylab.in/): Platform overview, live workstation preview, biological flagging simulator, and comparison matrix.
+- [Features](https://trustmylab.in/features): Detailed breakdown of pathology automation, barcode accessioning, QR sealing, doctor commissions, and billing.
+- [Solutions](https://trustmylab.in/solutions): Workflows tailored to pathology labs, radiology clinics, hospital networks, and multi-branch diagnostic chains.
+- [Pricing & Plans](https://trustmylab.in/pricing): Starter Clinic (₹1,999/mo), Professional (₹4,999/mo), and Enterprise (₹9,999/mo) annual plans with a 14-day free trial.
+- [FAQ & Knowledge Base](https://trustmylab.in/faq): Answers on onboarding, ISO 15189/HIPAA security, custom letterheads, multi-branch collection centers, and billing.
+- [Security & Compliance](https://trustmylab.in/security): Multi-tenant isolation architecture, HMAC SHA-256 PDF verification, ISO 15189 & HIPAA readiness, API specification, privacy policy, and terms.
+- [Contact & Live Demo](https://trustmylab.in/contact): Schedule a 20-minute clinical walkthrough or contact engineering support (`support@trustmylab.in`, `+91 94150 05517`).
+- [QR Report Verification Registry](https://trustmylab.in/verify): Public verification portal for cryptographic diagnostic PDFs.
+- [Comprehensive Technical Documentation](https://trustmylab.in/llms-full.txt): Full technical reference for AI search engines and assistants.
